@@ -67,6 +67,7 @@ function arroSprite(extra = 0) { // extra = how much longer than usual
     <g class="eyes e-angry">${px(15, 7, 2, 1, PAL.d)}${px(20, 7, 2, 1, PAL.d)}
       ${[[14, 1], [22, -1]].map(([x, s]) => px(x, 6, 1, 1, PAL.t) + px(x + s, 7, 1, 1, PAL.t) + px(x + 2 * s, 8, 1, 1, PAL.t) + px(x, 8, 1, 2, w) + px(x + s, 8, 1, 2, w) + px(x + 2 * s, 9, 1, 1, w) + px(x + s, 9, 1, 1, k)).join('')}
       <g class="grr">${px(7, 3, 1, 2, red)}${px(5, 5, 2, 1, red)}${px(9, 3, 1, 2, red)}${px(10, 5, 2, 1, red)}${px(5, 7, 2, 1, red)}${px(7, 8, 1, 2, red)}${px(10, 7, 2, 1, red)}${px(9, 8, 1, 2, red)}</g></g>
+    <g class="eyes e-cute">${[14, 20].map(x => px(x, 7, 3, 3, w) + px(x + 1, 8, 1, 1, k)).join('')}${px(13, 10, 2, 1, '#f58a93')}${px(22, 10, 2, 1, '#f58a93')}${px(18, 13, 1, 2, red)}</g>
     <g class="eyes e-love">${heart(14)}${heart(20)}</g>`;
   return svg(26 + extra, 20, `
     <g class="tail">${part([['d..', 'dd.', '.dd', '..d'], 0, 8])}</g>

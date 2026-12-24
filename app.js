@@ -28,7 +28,7 @@ kado.innerHTML = arroSprite(); gift.innerHTML = giftSprite(); tree.innerHTML = t
 const LIGHTS = ['#ffca55', '#e8505a', '#8fd0e0', '#ff9f7c', '#7fd39a', '#ffca55'];
 $('#lights').innerHTML = LIGHTS.map(c => `<i style="--c:${c}"></i>`).join('');
 const isLong = () => document.body.classList.contains('long');
-const mood = m => { kado.dataset.mood = isLong() ? 'love' : m; };
+const mood = m => { kado.dataset.mood = isLong() ? 'cute' : m; };
 function stretch(on) { document.body.classList.toggle('long', on); kado.innerHTML = arroSprite(on ? 30 : 0); mood('normal'); }
 mood('normal');
 const kick = (n, cls) => { n.classList.remove(cls); void n.getBoundingClientRect(); n.classList.add(cls); };
@@ -153,19 +153,18 @@ const SCENES = [
   },
 
   function name() {
-    say('Gavin said someone important was coming. Anyway, what’s your name?', 'normal');
+    say('Wait. Do I know you? What’s your name?', 'normal');
     const NAGS = [
       [3, 'Three letters in and I’m already bored.'], [4, 'Four. Wow. Take your time.'], [5, 'Oh, there’s more. Great.'], [6, 'Still going. I had a nap planned.'],
       [7, 'Your parents had a lot of free time.'], [8, 'Can I just call you Steve?'], [9, 'This name is longer than me, and I’m a dachshund.'], [10, 'Is this a name or a WiFi password?'],
       [12, 'I’ve had two birthdays since you started.'], [15, 'Is this you or your whole family?'], [20, 'Okay, now you’re just hitting buttons.']];
-    let idle, said = 0, last = 0;
+    let idle, bored = false;
     const next = btn('That’s me', submit, { disabled: !S.name.trim() });
     const input = el('input', { value: S.name, maxLength: 60, placeholder: 'Your name', autocomplete: 'given-name', enterkeyhint: 'done', oninput() {
       S.name = input.value; save(); next.disabled = !S.name.trim(); blip(300 + S.name.length * 35, .05);
-      const n = S.name.trim().length, hit = NAGS.filter(([at]) => n >= at).pop();
-      if (n < last) said = 0; last = n;
-      if (hit && hit[0] > said) { said = hit[0]; say(hit[1], hit[2] || 'shock'); }
-      clearTimeout(idle); if (n > 1) idle = setTimeout(() => { if (S.step === 1) say(n < 4 ? 'That’s it? That’s the whole name?' : 'Done? Or are you still remembering it?', 'cool'); }, 2200);
+      const n = S.name.trim().length; clearTimeout(idle);
+      if (n === 3 && !bored) { bored = true; say(NAGS[0][1], 'shock'); }
+      if (n) idle = setTimeout(() => { if (S.step !== 1) return; const line = NAGS.filter(([at]) => n >= at).pop()?.[1] || 'That’s it? That’s the whole name?'; if ($('#say').textContent !== line) say(line, 'shock'); }, 1100);
     }, onkeydown(e) { if (e.key === 'Enter' && !e.isComposing) submit(); } });
     function submit() { clearTimeout(idle); S.name = input.value.trim(); if (S.name) go(2); }
     show(el('label', { className: 'tag' }, el('span', { textContent: 'This human is called' }), input), next);
@@ -175,7 +174,7 @@ const SCENES = [
     say(`Oh… it’s you, ${firstName()}. Who are you to Gavin again?`, 'shock');
     const LINES = {
       Mum: 'I love Gavin more than you do, Mum. Sorry. Someone had to say it.', Dad: 'Dad! Dads always say “no dogs”. And yet, look at me. Thriving.', Sister: 'Oh good, a sister. Are you two STILL fighting over who’s Gavin’s favourite? Which one are you?',
-      'Brother-in-law': 'A brother-in-law! Gavin has two of you. Which sister do you belong to?',
+      'Brother-in-law': 'A brother-in-law! Gavin has two of you. Which one are you?',
       Auntie: 'Another auntie. The other four each said SHE’S Gavin’s favourite. You’re just going to allow that?', Uncle: 'Uncle! Go on, say “wow, Gavin, you’ve grown”. He hasn’t. He stopped years ago. But go on.', Cousin: 'Wait, which one are you again? There’s like ten of you. I’m calling you Cousin 7.', 'Someone else': 'I know everyone Gavin knows. EVERYONE. I don’t know you. Who are you?', Friend: 'A friend? Gavin has those? Prove it. What level?',
     };
     const extra = el('div'), next = btn('Hang it on the tree', () => go(3), { disabled: !S.relation });
@@ -190,9 +189,9 @@ const SCENES = [
       ['Boyfriend', 'BOYFRIEND?! And all you got is a QR code? Yikes.'], ['Girlfriend', 'GIRLFRIEND?! And he sent the DOG to tell you? Yikes.'],
       ['Secret admirer', 'Secret? You typed your whole name, genius.'], ['Gavin’s favourite', 'Ha. No. Good one, though. I’m writing “unconfirmed”.', 'Gavin’s favourite, unconfirmed'],
     ], Sister: ['Which sister?',
-      ['Vanessa', 'The older one! So you’ve been losing this fight the longest.', 'Sister Vanessa'], ['Stefanie', 'The younger one! Vanessa already told me she won. Just passing it on.', 'Sister Stefanie'],
+      ['Vanessa', 'Vanessa! You can both stop fighting. He loves me more than you.', 'Sister Vanessa'], ['Stefanie', 'Stefanie! Sorry, he loves me more than you. Have you seen my ears?', 'Sister Stefanie'],
     ], 'Brother-in-law': ['Which one of the two?',
-      ['Vanessa’s', 'So you married into the fight. Whose side are you on? Careful.', 'Brother-in-law, Vanessa’s'], ['Stefanie’s', 'Gavin says you’re his favourite brother-in-law. He told the other one that too.', 'Brother-in-law, Stefanie’s'],
+      ['Jere', 'Jere! Gavin loves me more than you. It’s the short legs.', 'Brother-in-law Jere'], ['Jo', 'Jo! Nice try, but Gavin loves me more. I’ve never asked him for a present.', 'Brother-in-law Jo'],
     ] };
     const levels = key => {
       const [ask, ...list] = LEVELS[key];
@@ -225,7 +224,7 @@ const SCENES = [
       el('h1', { textContent: 'From the desk of Gavin' }),
       el('p', { textContent: `Dear ${firstName()},` }),
       el('p', {}, 'Gavin has not had enough time to buy people Christmas presents, because of his very important ', el('b', { textContent: 'government project' }), '. It involves ', bar('nice try', 'Hey. That’s classified. Can you read?'), ' and, on Thursdays, ', el('span', { style: 'white-space:nowrap' }, bar('also no', 'Again? Who raised you?'), '.')),
-      el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Other people keep saying it, and he just smiles. Then they fall in love with him. He can’t help it. The rizz is medical.' }),
+      el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Other people keep saying it, and he just smiles. Then they fall in love with him. He can’t help it. Too much rizz.' }),
       el('p', { textContent: 'He stayed humble throughout. He also looked incredible. He asked us not to mention it.' }),
       el('p', { className: 'sign', textContent: 'Gavin, a very busy man' }));
     let runs = 0;
@@ -250,7 +249,11 @@ const SCENES = [
       [/\b(socks?|kaos kaki|mug|candles?|chocolates?|coklat|book|snacks?)\b/i, 'ok', 10, 'Ha! Cheap! Gavin’s wallet just did a backflip.', 'shock'],
       [/\b(hugs?|love|time|nothing|cuddles?|peluk)\b/i, 'ok', 10, 'A HUG? Ew. Fine. It’s free, so I’ll allow it.', 'shock'],
     ];
-    const DEALS = ['One sock (left)', 'His old broken charger', 'Half-eaten cold fries', 'A photo of a Tesla', 'A bag full of other bags', 'A three-second hug from Gavin', 'A hotel pen with no ink', 'A case for a phone you don’t have', 'An umbrella that opens halfway', 'Birthday cake from March', 'A mystery cable that fits nothing', 'A gift card with nothing on it'];
+    const DEALS = [
+      'A photo of a Tesla', 'Indomie, only one packet', 'A promise to go to Japan one day, only the promise',
+      'Dimasakin Indomie by Gavin', 'His old broken charger', 'A bag full of other bags',
+      'Lunch with Gavin, you pay', 'One sock (left)', 'A screenshot of a bank transfer',
+      'A three-second hug from Gavin', 'Your parking paid, first hour only', 'Gavin’s WiFi password'];
     const CHEERS = ['Perfect. Gavin’s wallet has stopped shaking.', 'Great taste. I also eat things off the floor.', 'You picked that? On purpose?', 'Sold. No refunds, no take-backs, no eye contact.'];
     const wallet = el('div', { className: 'wallet', html: walletSprite() }), meter = el('div', { className: 'meter', 'aria-hidden': 'true' }, ...Array.from({ length: 10 }, () => el('i')));
     const next = btn('Put it in the letter', () => go(5), { disabled: !S.gift.trim() }); let lastMood = '', wasLong = false;

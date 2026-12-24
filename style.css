@@ -57,7 +57,7 @@ body.intro #tree { visibility: hidden; }
 #kado .torso { animation: breathe 2.2s steps(2) infinite; }
 @keyframes breathe { 50% { transform: translateY(.5px); } }
 .eyes { display: none; transition: transform .15s; }
-#kado[data-mood=normal] .e-normal, #kado[data-mood=happy] .e-happy, #kado[data-mood=shock] .e-shock, #kado[data-mood=cool] .e-cool, #kado[data-mood=angry] .e-angry, #kado[data-mood=love] .e-love { display: block; }
+#kado[data-mood=normal] .e-normal, #kado[data-mood=happy] .e-happy, #kado[data-mood=shock] .e-shock, #kado[data-mood=cool] .e-cool, #kado[data-mood=angry] .e-angry, #kado[data-mood=cute] .e-cute, #kado[data-mood=love] .e-love { display: block; }
 #kado .e-normal { animation: blink 4s infinite; transform-origin: 18.5px 9px; }
 @keyframes blink { 0%, 95%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
 #kado.hop { animation: hop .5s var(--out); }

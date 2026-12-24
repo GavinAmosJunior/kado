@@ -1,14 +1,9 @@
 // The gift receipt: one set of facts, shown on the page and drawn into a PNG people can keep.
-const BUSY = [
-  'saving the country before lunch', 'in a meeting about another meeting', 'staring out of a tall window, importantly',
-  'walking down a corridor in slow motion', 'on a call where everyone just says “sir”', 'signing things with a very heavy pen',
-  'being called “essential” by strangers', 'telling Arro he is a good boy, top priority',
-];
 const CASH_IN = 'Show this to Gavin to cash in your gift';
 const receiptFacts = (S, pct) => ({
   no: 'ARRO-' + S.id.slice(0, 6).toUpperCase(),
-  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%'], ['Loves Gavin', 'less than Arro does'], ['You pay', 'one belly rub, to Arro']],
-  busy: `He might not get back to you. He is super duper busy ${BUSY[Math.floor(Math.random() * BUSY.length)]}.`,
+  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%']],
+  busy: 'He might not get back to you. He is super duper busy in a meeting with Elon Musk and Jensen Huang.',
 });
 
 function spriteImage(markup, mood) {
@@ -23,7 +18,7 @@ function spriteImage(markup, mood) {
 async function drawReceipt(facts) {
   const PX = '"Pixelify Sans", monospace', TX = 'Figtree, system-ui, sans-serif';
   await Promise.all([`700 60px ${PX}`, `500 34px ${PX}`, `700 34px ${TX}`, `500 32px ${TX}`].map(f => document.fonts.load(f).catch(() => {})));
-  const dog = await spriteImage(arroSprite(30), 'love');
+  const dog = await spriteImage(arroSprite(30), 'cute');
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080;
   const wrap = (text, font, max) => {
     x.font = font; const out = []; let line = '';

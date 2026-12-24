@@ -186,7 +186,7 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .receipt .no { font-family: var(--pixel); color: var(--soft); margin-bottom: 10px; }
 .cash { background: var(--red); color: #fff; padding: 16px 16px 18px; text-align: center; }
 .cash strong { display: block; font: 700 22px/1.15 var(--pixel); margin-bottom: 8px; text-wrap: balance; }
-#scene > .btn + .btn { background: var(--green); box-shadow: 0 6px 0 #154a30; }
+#scene > .offer + .btn { background: var(--green); box-shadow: 0 6px 0 #154a30; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:not([disabled]):hover { filter: brightness(1.08); }
@@ -200,3 +200,18 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+
+/* 8. Arro's story */
+.offer { margin-top: 34px; padding: 20px 18px 24px; border: 3px solid var(--ink); background: #fffdf8; }
+.offer h2 { font: 700 23px/1.2 var(--pixel); margin-bottom: 6px; }
+.offer .btn { background: var(--gold); color: var(--ink); box-shadow: 0 6px 0 #c98a1f; }
+#story { position: fixed; inset: 0; z-index: 19; display: flex; flex-direction: column; align-items: center; background: #0d2a26; color: var(--snow); outline: 0; cursor: pointer; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; user-select: none; -webkit-user-select: none; padding: env(safe-area-inset-top, 0px) 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+#story .top { width: 100%; max-width: 560px; display: flex; align-items: center; gap: 14px; padding: 6px 18px; flex: none; }
+#story .bars { flex: 1; display: flex; gap: 5px; } #story .bars i { flex: 1; height: 6px; background: #ffffff30; overflow: hidden; } #story .bars b { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
+#story .out { font: 500 16px var(--pixel); min-height: 44px; padding: 0 4px; }
+#story canvas { width: min(100%, 560px, calc((100dvh - 236px) * .8)); aspect-ratio: 80/100; image-rendering: pixelated; flex: none; }
+#story.ended canvas { width: min(100%, 560px, calc((100dvh - 330px) * .8)); }
+#story .talk { width: 100%; max-width: 560px; padding: 16px 22px 0; text-align: center; }
+#story .cap { font: 500 23px/1.25 var(--pixel); text-wrap: balance; overflow-wrap: anywhere; } #story .cap.pop { animation: pop .3s var(--pop); }
+#story .tip { margin-top: 10px; font-size: 15px; opacity: .7; }
+#story .end .btn { margin-top: 14px; } #story .end .quiet { color: var(--snow); margin-top: 8px; }

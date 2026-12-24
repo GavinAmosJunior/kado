@@ -158,7 +158,7 @@ const SCENES = [
       await wait(calm ? 0 : 350);
       document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone'); woof();
       say('SURPRISE! It’s me, Arro! …Why do you look disappointed?', 'shock'); kado.classList.add('wave');
-      show(el('p', { className: 'hint', textContent: 'Gavin forgot to shop, so he wrapped the dog.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
+      show(el('p', { className: 'hint', textContent: 'Gavin was too busy to shop, so he wrapped the dog.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
     };
   },
 
@@ -383,17 +383,18 @@ async function handDeliver(e) {
 }
 function finish() {
   save();
-  document.body.classList.add('dance'); stretch(true); kick(kado, 'grow'); say('Wish delivered. Keep this receipt. Gavin will pretend he forgot.', 'happy');
+  document.body.classList.add('dance'); stretch(true); kick(kado, 'grow'); say('Wish delivered. Keep this receipt. Gavin is a very busy man.', 'happy');
   const facts = receiptFacts(S), who = S.name, dl = el('dl'); for (const [k, v] of facts.rows) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
   const keep = btn('Download my receipt', async () => { blip(700, .1, 'square', 1100); await saveReceipt(await picture, who); say('Frame it. It’s the best photo of me ever taken.', 'shock'); }, { disabled: true });
   const picture = drawReceipt(facts); picture.then(() => { keep.disabled = false; }, () => { keep.textContent = 'Take a screenshot to keep it'; });
   show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), el('p', { className: 'no', textContent: 'No. ' + facts.no }), dl,
       el('div', { className: 'cash' }, el('strong', { textContent: CASH_IN }), el('p', { textContent: facts.busy })),
       el('p', { className: 'no', textContent: 'Approved by Arro. Paw print pending.' }))), keep,
+    el('section', { className: 'offer' }, el('h2', { textContent: 'A peace offering' }), el('p', { textContent: 'You don’t have your gift yet. I apologise on behalf of my master. Please accept this short story instead. It’s about me.' }), btn('Watch Arro’s story', e => Story.play(e.currentTarget))),
     btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['Again? Okay. More.', 'Do I look like a DJ to you?!', 'The government is calling. Ignore it. MORE!', 'I’m sweating. Dogs don’t even sweat.']), pick(['shock', 'shock', 'cool'])); }),
     el('button', { type: 'button', className: 'quiet', textContent: 'Someone else wants a turn', onclick() { S = blank(); toast.classList.remove('on'); storm = 1; save(); document.body.classList.remove('dance'); stretch(false); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
   if (calm) jingle(); else { printer(); jingle(3); }
-  const party = setInterval(() => { if (S.step !== 7) return clearInterval(party); burst(Math.random() * W, H * .1, 8, undefined, 160); }, 900);
+  const party = setInterval(() => { if (S.step !== 7) return clearInterval(party); if (!document.body.classList.contains('telling')) burst(Math.random() * W, H * .1, 8, undefined, 160); }, 900);
 }
 
 /* ---------- start ---------- */

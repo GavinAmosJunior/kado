@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#123b35">
+<meta name="robots" content="noindex">
+<title>A present from Gavin (sort of)</title>
+<meta name="description" content="Open it. You know you want to.">
+<meta property="og:title" content="A present from Gavin (sort of)">
+<meta property="og:description" content="Open it. You know you want to.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23d7343f' d='M0 2h8v6H0z'/%3E%3Cpath fill='%23ffca55' d='M3 2h2v6H3zM1 0h2v2H1zM5 0h2v2H5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="app">
+  <section id="stage" aria-label="Kado and the Christmas tree">
+    <header>
+      <div id="lights" role="img" aria-label="Progress"></div>
+      <button id="sound" type="button" aria-pressed="true">Sound on</button>
+    </header>
+    <button id="moon" type="button" aria-label="Poke the moon"></button>
+    <div id="bubble" aria-live="polite" hidden><p id="say"></p></div>
+    <div id="actors">
+      <button id="kado" type="button" aria-label="Poke Kado" hidden></button>
+      <button id="gift" type="button" aria-label="Open the present"></button>
+      <button id="tree" type="button" aria-label="Shake the tree"></button>
+    </div>
+  </section>
+  <main id="ground">
+    <svg id="edge" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <div id="scene"></div>
+  </main>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<noscript>This present needs JavaScript to unwrap.</noscript>
+<script src="sprites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

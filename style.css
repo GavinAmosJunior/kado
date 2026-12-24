@@ -56,7 +56,7 @@ body.intro #tree { visibility: hidden; }
 /* Arro */
 #kado .torso { animation: breathe 2.2s steps(2) infinite; }
 @keyframes breathe { 50% { transform: translateY(.5px); } }
-#kado .eyes { display: none; transition: transform .15s; }
+.eyes { display: none; transition: transform .15s; }
 #kado[data-mood=normal] .e-normal, #kado[data-mood=happy] .e-happy, #kado[data-mood=shock] .e-shock, #kado[data-mood=cool] .e-cool, #kado[data-mood=love] .e-love { display: block; }
 #kado .e-normal { animation: blink 4s infinite; transform-origin: 18.5px 9px; }
 @keyframes blink { 0%, 95%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
@@ -107,7 +107,8 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .tag input { font: 700 28px/1.3 var(--pixel); }
 
 /* 2. ornaments */
-.orns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 4px; }
+.orns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+.orns button:last-child { grid-column: span 2; }
 .orns button { display: grid; justify-items: center; gap: 6px; font: 500 14px/1.1 var(--pixel); padding: 6px 0; transition: transform .15s var(--out); }
 .orns .px { width: 44px; height: 57px; transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite; }
 .orns button:nth-child(even) .px { animation-delay: -1.3s; }
@@ -117,6 +118,9 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .line:focus-within { border-color: var(--green); }
 .line { display: block; margin-top: 18px; border-bottom: 4px solid var(--ink); padding: 4px 2px; }
 .line span { font: 500 16px var(--pixel); color: var(--soft); }
+
+.ask { font: 500 17px/1.25 var(--pixel); color: var(--soft); margin-top: 18px; }
+.chips.levels [aria-pressed=true] { background: var(--green); color: #fff; }
 
 /* 3. statement */
 .memo { position: relative; background: #fffdf8; border: 3px solid var(--ink); padding: 20px 18px 18px; }
@@ -137,6 +141,7 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chips button { background: var(--shade); padding: 10px 13px; min-height: 44px; font: 500 16px var(--pixel); transition: transform .1s; }
 .chips button:active { transform: scale(.95); background: var(--gold); }
+.chips .more { background: none; text-decoration: underline; text-underline-offset: 4px; color: var(--soft); }
 .budget { display: flex; gap: 14px; align-items: center; margin-top: 18px; }
 .wallet { flex: 0 0 66px; height: 54px; }
 .budget p { font-size: 15.5px; line-height: 1.35; }
@@ -169,10 +174,15 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .receipt dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; border-block: 2px dashed #c9b899; padding: 12px 0; margin-bottom: 12px; }
 .receipt dt { font-family: var(--pixel); color: var(--soft); } .receipt dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
 .receipt p { text-align: center; }
+.receipt .no { font-family: var(--pixel); color: var(--soft); margin-bottom: 10px; }
+.cash { background: var(--red); color: #fff; padding: 16px 16px 18px; text-align: center; }
+.cash strong { display: block; font: 700 22px/1.15 var(--pixel); margin-bottom: 8px; text-wrap: balance; }
+.longdog { margin: 20px 0 10px; aspect-ratio: 42/20; } .longdog .e-love { display: block; }
+#scene > .btn + .btn { background: var(--green); box-shadow: 0 6px 0 #154a30; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:not([disabled]):hover { filter: brightness(1.08); }
-  .orns button:hover { transform: translateY(-3px); } .chips button:hover { background: #f6d98f; }
+  .orns button:hover { transform: translateY(-3px); } .chips button:hover { background-color: #f6d98f; color: var(--ink); }
 }
 @media (max-width: 359px) { #say { font-size: 18px; } .orns button { font-size: 12px; } }
 @media (max-height: 560px) {

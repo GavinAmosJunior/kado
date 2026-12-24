@@ -22,7 +22,7 @@ const svg = (w, h, inner, cls = '') =>
 const sprite = (rows, cls) => svg(Math.max(...rows.map(r => r.length)), rows.length, rects(rows), cls);
 
 // Arro: a black dapple dachshund. Long body to the left, face to the viewer.
-function arroSprite() {
+function arroSprite(extra = 0) { // extra = how much longer than usual
   const px = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
   const HAT = ['..............ww.', '.......rrrrr..ww.', '.....rrrrrrrrrr..', '....rrrrrrrrRR...', '...rrrrrrrrrrr...', '..wwwwwwwwwwwww..'];
   const HEAD = [
@@ -55,6 +55,7 @@ function arroSprite() {
     for (const c of cells) { const [x, y] = c.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + a},${y + b}`; if (!cells.has(k) && y + b < 18) edge.add(k); } }
     return [...edge].map(k => { const [x, y] = k.split(','); return px(x, y, 1, 1, PAL.w); }).join('') + layers.map(l => rects(...l)).join('');
   };
+  const LONG = BODY.map((r, y) => r.slice(0, 11) + Array.from({ length: extra }, (_, i) => y > 0 && y < 5 && (i * 5 + y * 3) % 17 < 3 ? 'q' : r[11]).join('') + r.slice(11));
   const leg = x => rects(['dd', 'tt', 'tt'], x, 17);
   const w = PAL.w, k = '#17141b', red = '#ff5a66', y = PAL.y;
   const heart = x => px(x, 8, 1, 1, red) + px(x + 2, 8, 1, 1, red) + px(x, 9, 3, 1, red) + px(x + 1, 10, 1, 1, red);
@@ -64,10 +65,10 @@ function arroSprite() {
     <g class="eyes e-shock">${[14, 20].map(x => px(x, 7, 3, 3, w) + px(x + 1, 8, 1, 1, k)).join('')}${px(18, 13, 1, 1, k)}</g>
     <g class="eyes e-cool">${px(13, 8, 11, 1, y)}${[14, 19].map(x => px(x, 9, 4, 1, k) + px(x + 1, 10, 2, 1, k) + px(x, 9, 1, 1, w)).join('')}</g>
     <g class="eyes e-love">${heart(14)}${heart(20)}</g>`;
-  return svg(26, 20, `
+  return svg(26 + extra, 20, `
     <g class="tail">${part([['d..', 'dd.', '.dd', '..d'], 0, 8])}</g>
-    <g class="legs"><g class="legA">${leg(5)}${leg(15)}</g><g class="legB">${leg(8)}${leg(19)}</g></g>
-    <g class="torso">${part([BODY, 3, 11], [HEAD, 11, 5], [HAT, 10, 0])}${eyes}</g>`);
+    <g class="legs"><g class="legA">${leg(5)}${leg(15 + extra)}</g><g class="legB">${leg(8)}${leg(19 + extra)}</g></g>
+    <g class="torso">${part([LONG, 3, 11], [HEAD, 11 + extra, 5], [HAT, 10 + extra, 0])}<g transform="translate(${extra} 0)">${eyes}</g></g>`);
 }
 
 // Tree: 21 wide. Bulbs and ornament spots are grid coordinates.
@@ -109,7 +110,7 @@ function walletSprite() {
 
 const ORN = {
   Mum: ['r', 'y'], Dad: ['n', 'w'], Sister: ['v', 'y'], Brother: ['g', 'r'], Grandma: ['p', 'r'],
-  Grandpa: ['m', 'y'], Auntie: ['y', 'r'], Uncle: ['c', 'n'], Cousin: ['o', 'w'], 'Someone else': ['k', 'y'],
+  Grandpa: ['m', 'y'], Auntie: ['y', 'r'], Uncle: ['c', 'n'], Cousin: ['o', 'w'], Friend: ['l', 'y'], 'Someone else': ['k', 'y'],
 };
 function ornamentRows([a, b], i) {
   const pats = [

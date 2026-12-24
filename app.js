@@ -106,7 +106,7 @@ rw = innerWidth; size(); if (!calm) requestAnimationFrame(loop);
 const mid = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
 /* ---------- pokeables ---------- */
-const POKES = ['Hey! That tickles.', 'I’m not short. I’m long.', 'Boop received. Boop logged.', 'Do you have snacks? Be honest.', 'My hat is load-bearing. Careful.', 'Bit lower. Left. Yes. THERE.'];
+const POKES = ['Nice. But Gavin does it better.', 'Have you seen Gavin? It’s been four minutes.', 'I’m not short. I’m long. Gavin says it’s elegant.', 'Favourite human: Gavin. Second favourite: also Gavin.', 'You smell okay. You don’t smell like Gavin.', 'If he throws the ball, I bring it back. That’s love.', 'Do you have snacks? I’ll share them with Gavin. Maybe.'];
 let pokes = 0;
 const woof = () => [0, .16].forEach(t => blip(330, .1, 'sawtooth', 130, t, .07));
 kado.onclick = () => { hop(); woof(); say(POKES[pokes++ % POKES.length], pick(['happy', 'shock', 'love'])); };
@@ -144,29 +144,29 @@ const SCENES = [
       gift.classList.add('open'); tada(); burst(x, y - 40, 60, undefined, 420); navigator.vibrate?.([30, 40, 60]);
       await wait(calm ? 0 : 350);
       document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone'); woof();
-      say('SURPRISE! It’s me, Arro! Gavin’s dog and Chief Gift Officer.', 'happy'); kado.classList.add('wave');
-      show(el('p', { className: 'hint', textContent: 'Yes, the present was empty apart from Arro. There is a very good explanation coming.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
+      say('SURPRISE! It’s me, Arro! I love Gavin the most. More than you do. Hi!', 'happy'); kado.classList.add('wave');
+      show(el('p', { className: 'hint', textContent: 'Yes, the present was just Arro. He says he IS the present. A very good explanation is coming.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
     };
   },
 
   function name() {
-    say('First, the name tag. Who do I have the honour of bothering?', 'normal');
+    say('Name, please. I check everyone who comes near MY Gavin.', 'normal');
     const next = btn('That’s me', submit, { disabled: !S.name.trim() });
     const input = el('input', { value: S.name, maxLength: 60, placeholder: 'Your name', autocomplete: 'given-name', enterkeyhint: 'done', oninput() {
       S.name = input.value; save(); next.disabled = !S.name.trim(); blip(300 + S.name.length * 35, .05);
       const n = S.name.trim();
-      if (n.length === 1) say(`${n}… go on…`, 'shock'); else if (n.length === 3) say('Ooh, I like where this is going.', 'happy'); else if (n.length === 22) say('Is this a name or a password?', 'shock');
+      if (n.length === 1) say(`${n}… go on…`, 'shock'); else if (n.length === 3) say('Nice. Would be nicer if it was Gavin.', 'happy'); else if (n.length === 22) say('Is this a name or a password?', 'shock');
     }, onkeydown(e) { if (e.key === 'Enter' && !e.isComposing) submit(); } });
     function submit() { S.name = input.value.trim(); if (S.name) go(2); }
     show(el('label', { className: 'tag' }, el('span', { textContent: 'This human is called' }), input), next);
   },
 
   function who() {
-    say(`${firstName()}! Great name. Who are you to Gavin? Pick your ornament.`, 'love');
+    say(`${firstName()}! Great name. Top two, after Gavin. So who are you to him?`, 'love');
     const LINES = {
-      Mum: 'THE Mum?! Everyone stand up straight.', Dad: 'Dad! Sir. Hello, sir. Nice socks, sir.', Sister: 'A sister. So you know all his secrets.',
-      Brother: 'A brother! My condolences and congratulations.', Grandma: 'Grandma! Automatic nice list. No questions.', Grandpa: 'Grandpa! The original limited edition.',
-      Auntie: 'Auntie! Please don’t ask me when I’m getting married.', Uncle: 'Uncle! I’m ready for the joke. Go easy.', Cousin: 'A cousin! Partner in crime. Noted.', 'Someone else': 'Mysterious. I love it. Do tell.',
+      Mum: 'THE Mum?! You MADE Gavin?! Thank you for your service.', Dad: 'Dad! Sir. I’m taking great care of your son, sir.', Sister: 'A sister! Quick, tell me what baby Gavin was like. Everything.',
+      Brother: 'A brother! You got to live with him for FREE?', Grandma: 'Grandma! You love him almost as much as I do. Almost.', Grandpa: 'Grandpa! So THAT’S where he gets the jawline.',
+      Auntie: 'Auntie! Don’t ask when he’s getting married. He has me.', Uncle: 'Uncle! Tell me a joke. Make it about how great Gavin is.', Cousin: 'A cousin! Same blood as Gavin? May I sniff you?', 'Someone else': 'Suspicious. I know everyone he knows. Explain.', Friend: 'A “friend”? Cute. I’m his BEST friend. What level are you?',
     };
     const extra = el('div'), next = btn('Hang it on the tree', () => go(3), { disabled: !S.relation });
     const grid = el('div', { className: 'orns', role: 'group', 'aria-label': 'Who are you to Gavin?' });
@@ -174,56 +174,73 @@ const SCENES = [
       const inp = el('input', { maxLength: 60, value: S.orn === 'Someone else' ? S.relation : '', placeholder: 'e.g. the favourite neighbour', enterkeyhint: 'done', oninput() { S.relation = inp.value.trim(); next.disabled = !S.relation; save(); }, onkeydown(e) { if (e.key === 'Enter' && S.relation && !e.isComposing) go(3); } });
       extra.replaceChildren(el('label', { className: 'line' }, el('span', { textContent: 'I am…' }), inp)); return inp;
     };
+    const LEVELS = [
+      ['Friend', 'Just “friend”? Safe. Humble. I’m not worried about you.'], ['Best friend', 'Best friend? Funny. He calls ME that.'],
+      ['VERY best friend', 'Two adjectives? Someone’s insecure.'], ['BFF', 'Forever? I’ve got snacks and all the time in the world.'],
+      ['Boyfriend', 'BOYFRIEND?! He sleeps next to ME. Does he know?'], ['Girlfriend', 'GIRLFRIEND?! We need to talk about who gets the bed.'],
+      ['Secret admirer', 'Not very secret now, is it? Join the queue. Behind me.'], ['Gavin’s favourite', 'DENIED. That job is taken. Best I can do is second place.', 'Second favourite (after Arro)'],
+    ];
+    const friends = () => {
+      const chips = el('div', { className: 'chips levels', role: 'group', 'aria-label': 'Friendship level' });
+      for (const [label, line, real = label] of LEVELS) {
+        const on = S.relation === real, c = el('button', { type: 'button', textContent: on ? real : label, onclick() {
+          S.relation = real; save(); chips.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === c)); c.textContent = real; hop(); woof(); say(line, pick(['shock', 'cool'])); next.disabled = false;
+        } }); c.setAttribute('aria-pressed', on); chips.append(c);
+      }
+      extra.replaceChildren(el('p', { className: 'ask', textContent: 'Choose your friendship level' }), chips);
+    };
     for (const key of Object.keys(ORN)) {
       const b = el('button', { type: 'button', html: ornament(key), onclick() {
         S.orn = key; S.relation = key === 'Someone else' ? '' : key; save(); decorate(); kick($('.hung', tree), 'drop'); hop(); say(LINES[key], pick(['happy', 'love', 'shock']));
         const [x, y] = mid(b); burst(x, y, 12); tada();
         grid.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === b));
-        next.disabled = !S.relation; if (key === 'Someone else') other().focus(); else extra.replaceChildren();
+        next.disabled = !S.relation; if (key === 'Someone else') other().focus(); else if (key === 'Friend') { friends(); extra.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } else extra.replaceChildren();
       } }, el('span', { textContent: key }));
       b.setAttribute('aria-pressed', S.orn === key); grid.append(b);
     }
-    show(grid, extra, next); if (S.orn === 'Someone else') other();
+    show(grid, extra, next); if (S.orn === 'Someone else') other(); if (S.orn === 'Friend') friends();
   },
 
   function statement() {
-    say('Okay. About the empty box. Gavin’s office sent a statement.', 'cool');
+    say('About the empty box. My Gavin wrote this. I cried twice.', 'cool');
     const bar = (secret, react) => el('button', { type: 'button', className: 'redact', textContent: secret, 'aria-label': 'Classified. Tap to peek.', onclick(e) {
       const b = e.currentTarget; if (b.classList.contains('seen')) return; b.classList.add('seen'); b.setAttribute('aria-label', secret); blip(140, .25, 'sawtooth', 70); say(react, 'shock');
     } });
     const memo = el('article', { className: 'memo' }, el('div', { className: 'stamp', textContent: 'TOP SECRET' }),
       el('h1', { textContent: 'From the desk of Gavin' }),
       el('p', { textContent: `Dear ${firstName()},` }),
-      el('p', {}, 'Gavin has not had enough time to buy people Christmas presents, because of his very important ', el('b', { textContent: 'government project' }), '. It involves ', bar('nice try', 'You can’t just TAP classified information!'), ' and, on Thursdays, ', el('span', { style: 'white-space:nowrap' }, bar('also no', 'Great. Now we both have to go into hiding.'), '.')),
+      el('p', {}, 'Gavin has not had enough time to buy people Christmas presents, because of his very important ', el('b', { textContent: 'government project' }), '. It involves ', bar('nice try', 'Hey! Only I get to know that. He tells me everything.'), ' and, on Thursdays, ', el('span', { style: 'white-space:nowrap' }, bar('also no', 'STOP. I would go to prison for that man.'), '.')),
       el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Other people keep doing that for him, and he just nods politely, jawline catching the light.' }),
       el('p', { textContent: 'He stayed humble throughout. He also looked incredible. He asked us not to mention it.' }),
       el('p', { className: 'sign', textContent: 'Gavin (very busy)' }));
     let runs = 0;
     const no = el('button', { type: 'button', className: 'quiet dodge', textContent: 'I do not forgive him', onclick: dodge });
-    const T = ['Oops, slippery button.', 'It’s icy down there. Try the red one?', 'Interesting. The button respects him too.', 'It’s government property, that button.'];
+    const T = ['Not forgive GAVIN? The button refuses.', 'I moved it. With my nose. For him.', 'Look at his face. Oh, you can’t. I can. It’s perfect.', 'I can do this all day. I’m a dog.'];
     function dodge() {
       if (runs >= 4) return go(4);
       say(T[runs++], 'happy'); blip(700, .12, 'square', 300);
       const lim = Math.max(20, scene.clientWidth / 2 - no.offsetWidth / 2);
       no.style.transform = `translate(${(runs % 2 ? 1 : -1) * lim * (.6 + Math.random() * .4)}px, ${runs * 4}px) rotate(${runs % 2 ? 7 : -7}deg)`;
-      if (runs === 4) { no.textContent = 'Fine. I forgive him'; no.style.transform = 'none'; say('There it is. The Christmas spirit.', 'love'); }
+      if (runs === 4) { no.textContent = 'Fine. I forgive him'; no.style.transform = 'none'; say('Good. I was about to bark at you.', 'love'); }
     }
     show(memo, btn('Forgive this busy, busy man', () => go(4)), no);
   },
 
   function wish() {
-    say('So! What gift do you want from Gavin? He’ll do his best to buy it.', 'happy');
+    say('What gift do you want from Gavin? He’ll do his best. He IS the best.', 'happy');
     const MOODS = [
       [/\b(car|cars|tesla|house|rumah|mobil|motor|yacht|jet|porsche|ferrari|lambo\w*|villa|island|apartment|diamond\w*|rolex)\b/i, 'cry', 1, 'I showed the wallet your wish. It screamed.', 'shock'],
       [/\b(i ?phone|mac ?book|ps5|playstation|laptop|air ?pods|ipad|switch|dyson|camera|gucci|chanel|louis|bali|japan|holiday|trip)\b/i, 'meh', 4, 'Ooh, fancy. The wallet has asked for a moment alone.', 'shock'],
       [/\b(cash|money|uang|duit|million|billion|juta)\b/i, 'cry', 2, 'Straight to cash. No small talk. Respect.', 'cool'],
-      [/\b(socks?|kaos kaki|mug|candles?|chocolates?|coklat|book|snacks?)\b/i, 'ok', 10, 'Tasteful! Affordable! The wallet is blowing kisses.', 'love'],
-      [/\b(hugs?|love|time|nothing|cuddles?|peluk)\b/i, 'ok', 10, 'Stop it. I’m at work. I’m not crying, I’m melting.', 'love'],
+      [/\b(socks?|kaos kaki|mug|candles?|chocolates?|coklat|book|snacks?)\b/i, 'ok', 10, 'Tasteful! Affordable! Gavin will be so proud of you.', 'love'],
+      [/\b(hugs?|love|time|nothing|cuddles?|peluk)\b/i, 'ok', 10, 'Excuse me. Gavin’s hugs are MINE. You may borrow one.', 'love'],
     ];
+    const DEALS = ['One sock (left)', 'A firm handshake', 'Half a sandwich', 'A pen he took from a hotel', 'A nice rock', '3 ketchup sachets', 'A photo of a Tesla', 'A bag full of other bags', 'His old charger (broken)', 'One grape', 'An expired voucher', 'Fresh air (small)', 'A slightly used candle', 'A thumbs up'];
+    const CHEERS = ['EXCELLENT choice. Gavin just did a little spin.', 'Luxury! He can pay for that in coins.', 'You get him. You really get him. Not like I do, but still.', 'SOLD. No refunds. He has already lost the receipt.'];
     const wallet = el('div', { className: 'wallet', html: walletSprite() }), meter = el('div', { className: 'meter', 'aria-hidden': 'true' }, ...Array.from({ length: 10 }, () => el('i')));
     const next = btn('Put it in the letter', () => go(5), { disabled: !S.gift.trim() }); let lastMood = '', wasLong = false;
     const read = quiet => {
-      const hit = MOODS.find(m => m[0].test(S.gift)), m = hit?.[1] || 'ok', full = hit?.[2] ?? 8;
+      const rest = DEALS.reduce((t, d) => t.replaceAll(d, ''), S.gift), hit = MOODS.find(m => m[0].test(rest)), m = hit?.[1] || 'ok', full = hit?.[2] ?? (rest !== S.gift ? 10 : 8);
       wallet.dataset.m = m; [...meter.children].forEach((n, i) => { n.style.background = i < full ? (full < 3 ? '#d7343f' : full < 6 ? '#e09f2c' : '#2f8a5b') : ''; });
       const id = hit ? MOODS.indexOf(hit) + '' : '';
       if (!quiet && id && id !== lastMood) { say(hit[3], hit[4]); hop(); } lastMood = id;
@@ -232,27 +249,30 @@ const SCENES = [
     };
     const ta = el('textarea', { value: S.gift, maxLength: 1000, rows: 3, placeholder: 'I would really love…', oninput() { S.gift = ta.value; save(); read(); grow(); blip(500 + Math.random() * 200, .025, 'triangle'); } });
     const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-    const idea = t => el('button', { type: 'button', textContent: t, onclick() { const cur = ta.value.trim(); ta.value = (cur ? cur + ', ' : '') + t; ta.dispatchEvent(new Event('input')); } });
+    const idea = t => el('button', { type: 'button', textContent: t, onclick() { const cur = ta.value.trim(); if (cur.includes(t)) return; ta.value = ((cur ? cur + ', ' : '') + t).slice(0, 1000); ta.dispatchEvent(new Event('input')); say(pick(CHEERS), pick(['happy', 'love'])); hop(); } });
+    const deals = el('div', { className: 'chips' }); let at = 0;
+    const deal = () => { deals.replaceChildren(...[0, 1, 2].map(i => idea(DEALS[(at + i) % DEALS.length])), el('button', { type: 'button', className: 'more', textContent: 'Show me fancier ones', onclick() { at += 3; deal(); deals.lastChild.focus({ preventScroll: true }); say(pick(['These ARE the fancy ones.', 'Fancier? In THIS economy?', 'I asked Gavin. He said “lol”.']), 'cool'); } })); };
+    deal();
     show(el('label', { className: 'paper' }, el('span', { textContent: 'Dear Gavin, I want' }), ta),
-      el('div', { className: 'chips' }, idea('Surprise me'), idea('Really good socks'), idea('A small island')),
-      el('div', { className: 'budget' }, wallet, el('div', {}, meter, el('p', { textContent: 'Please keep in mind that Gavin does not have an unlimited budget. This is his wallet. Be gentle.' }))), next);
+      el('p', { className: 'ask', textContent: 'Gavin’s top picks (please, please pick one of these)' }), deals,
+      el('div', { className: 'budget' }, wallet, el('div', {}, meter, el('p', { textContent: 'Please keep in mind that Gavin does not have an unlimited budget. This is his wallet. It has a cough.' }))), next);
     read(true); grow();
   },
 
   function message() {
-    say('Now a Christmas wish for Gavin. Every word lights up the tree!', 'normal');
+    say('Now a wish for my Gavin. Every word lights the tree. Be NICE.', 'normal');
     const next = btn('', () => { S.message = S.message.trim(); go(6); }); let full = false;
     const label = () => { next.textContent = S.message.trim() ? 'Put the star on top' : 'Skip, he knows I love him'; };
     const ta = el('textarea', { value: S.message, maxLength: 1000, rows: 3, placeholder: 'Merry Christmas! I hope you…', oninput() {
       S.message = ta.value; save(); decorate(); label(); blip(600 + (S.message.length % 12) * 60, .06, 'triangle'); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
-      if (!full && S.message.length > 45) { full = true; say('Look at it GLOW! You did that!', 'love'); hop(); burst(...mid(tree), 24); }
+      if (!full && S.message.length > 45) { full = true; say('It’s glowing! Like Gavin! In all lighting! Always!', 'love'); hop(); burst(...mid(tree), 24); }
     } });
     label(); show(el('label', { className: 'paper' }, el('span', { textContent: 'My wish for Gavin' }), ta), el('p', { className: 'hint', style: 'margin-top:14px', textContent: 'Kind words, life advice and gentle roasting all welcome.' }), next);
   },
 
   function launch() {
     burst(...mid(tree), 20);
-    say('Perfect. Hold the button to charge the sleigh. I’ll drive. I’m a dog.', 'happy');
+    say('Perfect. Hold the button to charge the sleigh. I’d drive to the moon for Gavin.', 'happy');
     const row = (k, v, s) => el('li', {}, el('em', { textContent: k }), el('p', { textContent: v }), el('button', { type: 'button', textContent: 'Change', 'aria-label': `Change ${k}`, onclick() { go(s); editing = true; } }));
     const fill = el('b'), text = el('span', { textContent: 'Hold to launch' });
     const b = el('button', { type: 'button', className: 'btn hold' }, fill, text);
@@ -318,17 +338,20 @@ async function handDeliver(e) {
 }
 async function finish() {
   save(); const pct = 91 + Math.floor(Math.random() * 9);
-  say('Wish delivered! One last formality. Hold still. Scanning you…', 'normal');
+  say('Wish delivered to my favourite human! Now hold still. Scanning you…', 'normal');
   const bar = el('i'), t = el('p', { className: 'hint', textContent: 'Checking the naughty list…' });
   show(el('h1', { className: 'big', textContent: 'Naughty or nice?' }), el('div', { className: 'scan' }, bar), t);
-  const steps = ['Checking the naughty list…', 'Asking the neighbours…', 'Reviewing the biscuit incident…', 'Sniffing you, just to be sure…'];
+  const steps = ['Checking the naughty list…', 'Asking the neighbours…', 'Do they love Gavin more than me? (no)', 'Sniffing you, just to be sure…'];
   for (let i = 0; i < 4; i++) { t.textContent = steps[i]; bar.style.width = (i + 1) * 25 + '%'; blip(300 + i * 120, .1); await wait(calm ? 300 : 750); }
   if (S.step !== 7) return;
-  document.body.classList.add('dance'); say(`${pct}% NICE! We don’t talk about the other ${100 - pct}%. DANCE PARTY!`, 'happy'); jingle();
-  const dl = el('dl'); const add = (k, v) => dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
-  add('Customer', S.name); add('Rank', S.relation); add('Ordered', S.gift.length > 110 ? S.gift.slice(0, 107) + '…' : S.gift); add('Niceness', pct + '%'); add('Moon damage', '1 dent'); add('You pay', 'one belly rub');
-  show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), dl, el('p', { textContent: 'Your wish is with Gavin. Delivery is subject to budget, shipping and national security.' }))),
-    btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['MORE!', 'Is this too much? No. MORE!', 'The government is calling. Ignore it. MORE!', 'My tail won’t stop!']), pick(['happy', 'love', 'shock', 'cool'])); }),
+  document.body.classList.add('dance'); say(`${pct}% NICE! Gavin got 100%, but he’s Gavin. DANCE PARTY!`, 'happy'); jingle();
+  const facts = receiptFacts(S, pct), who = S.name, dl = el('dl'); for (const [k, v] of facts.rows) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
+  const keep = btn('Download my receipt', async () => { blip(700, .1, 'square', 1100); await saveReceipt(await picture, who); say('Keep it safe. It’s basically a photo of me.', 'love'); }, { disabled: true });
+  const picture = drawReceipt(facts); picture.then(() => { keep.disabled = false; }, () => { keep.textContent = 'Take a screenshot to keep it'; });
+  show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), el('p', { className: 'no', textContent: 'No. ' + facts.no }), dl,
+      el('div', { className: 'cash' }, el('strong', { textContent: CASH_IN }), el('p', { textContent: facts.busy })),
+      el('div', { className: 'longdog', html: arroSprite(16) }), el('p', { className: 'no', textContent: 'Approved by Arro, who loves Gavin the most' }))), keep,
+    btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['MORE! FOR GAVIN!', 'Is this too much? For Gavin? NO.', 'The government is calling. Ignore it. MORE!', 'My tail won’t stop!']), pick(['happy', 'love', 'shock', 'cool'])); }),
     el('button', { type: 'button', className: 'quiet', textContent: 'Someone else wants a turn', onclick() { S = blank(); toast.classList.remove('on'); storm = 1; save(); document.body.classList.remove('dance'); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
   const party = setInterval(() => { if (S.step !== 7) return clearInterval(party); burst(Math.random() * W, H * .1, 8, undefined, 160); }, 900);
 }

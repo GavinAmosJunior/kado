@@ -174,8 +174,7 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .sleigh > div { position: absolute; } .sleigh .rider { width: 125px; height: 96px; left: 20px; top: 14px; } .sleigh .sled { width: 170px; height: 76px; bottom: 0; left: 0; }
 .sleigh .eyes { display: none; } .sleigh .e-shock { display: block; }
 
-/* 7. scan + receipt */
-.scan { height: 26px; background: var(--shade); margin: 18px 0 14px; } .scan i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--red) 0 14px, #fff 14px 28px); width: 0; }
+/* 7. receipt */
 .slot { height: 12px; background: var(--ink); margin: 0 -8px; }
 .roll { overflow: hidden; }
 .receipt { background: #fffdf8; padding: 22px 18px 30px; font-size: 16px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 95% 100%, 90% calc(100% - 10px), 85% 100%, 80% calc(100% - 10px), 75% 100%, 70% calc(100% - 10px), 65% 100%, 60% calc(100% - 10px), 55% 100%, 50% calc(100% - 10px), 45% 100%, 40% calc(100% - 10px), 35% 100%, 30% calc(100% - 10px), 25% 100%, 20% calc(100% - 10px), 15% 100%, 10% calc(100% - 10px), 5% 100%, 0 calc(100% - 10px)); animation: print 2.6s steps(14) backwards; box-shadow: inset 0 0 0 2px var(--shade); }

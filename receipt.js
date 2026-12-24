@@ -1,8 +1,8 @@
 // The gift receipt: one set of facts, shown on the page and drawn into a PNG people can keep.
 const CASH_IN = 'Show this to Gavin to cash in your gift';
-const receiptFacts = (S, pct) => ({
+const receiptFacts = S => ({
   no: 'ARRO-' + S.id.slice(0, 6).toUpperCase(),
-  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%']],
+  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift]],
   busy: 'He might not get back to you. He is super duper busy in a meeting with Elon Musk and Jensen Huang.',
 });
 

@@ -240,7 +240,7 @@ const SCENES = [
       el('h1', { textContent: 'From the desk of Gavin' }),
       el('p', { textContent: `Dear ${firstName()},` }),
       el('p', {}, 'Gavin has not had enough time to buy people Christmas presents, because of his very important ', el('b', { textContent: 'government project' }), '. It involves ', bar('nice try', 'Hey. That’s classified. Can you read?'), ' and, on Thursdays, ', el('span', { style: 'white-space:nowrap' }, bar('also no', 'Again? Who raised you?'), '.')),
-      el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Elon Musk said it first. Jensen Huang agreed. Gavin just smiled, and now they won’t stop calling him. He can’t help it. Too much rizz.' }),
+      el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Elon Musk said it first. Gavin just smiled, and now Elon and Jensen Huang won’t stop asking him for help. He can’t help it. Too much rizz.' }),
       el('p', { textContent: 'He stayed humble throughout. He also looked incredible. He asked us not to mention it.' }),
       el('p', { className: 'sign', textContent: 'Gavin, a very busy man' }));
     let runs = 0;
@@ -381,16 +381,10 @@ async function handDeliver(e) {
     else { await navigator.clipboard.writeText(text); b.textContent = 'Copied! Now paste it to Gavin'; }
   } catch (err) { if (err.name !== 'AbortError') say('Your phone said no. Take a screenshot and show Gavin!', 'shock'); }
 }
-async function finish() {
-  save(); const pct = 91 + Math.floor(Math.random() * 9);
-  say('Wish delivered. Now hold still, I’m judging you.', 'normal');
-  const bar = el('i'), t = el('p', { className: 'hint', textContent: 'Checking the naughty list…' });
-  show(el('h1', { className: 'big', textContent: 'Naughty or nice?' }), el('div', { className: 'scan' }, bar), t);
-  const steps = ['Checking the naughty list…', 'Ooh, there’s a whole page about you…', 'Asking the neighbours. They said a LOT…', 'Sniffing you. Hm. Okay…'];
-  for (let i = 0; i < 4; i++) { t.textContent = steps[i]; bar.style.width = (i + 1) * 25 + '%'; blip(300 + i * 120, .1); await wait(calm ? 300 : 750); }
-  if (S.step !== 7) return;
-  document.body.classList.add('dance'); stretch(true); kick(kado, 'grow'); say(`${pct}% nice? I got 12%. I ate ONE shoe. This is rigged.`, 'happy');
-  const facts = receiptFacts(S, pct), who = S.name, dl = el('dl'); for (const [k, v] of facts.rows) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
+function finish() {
+  save();
+  document.body.classList.add('dance'); stretch(true); kick(kado, 'grow'); say('Wish delivered. Keep this receipt. Gavin will pretend he forgot.', 'happy');
+  const facts = receiptFacts(S), who = S.name, dl = el('dl'); for (const [k, v] of facts.rows) dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
   const keep = btn('Download my receipt', async () => { blip(700, .1, 'square', 1100); await saveReceipt(await picture, who); say('Frame it. It’s the best photo of me ever taken.', 'shock'); }, { disabled: true });
   const picture = drawReceipt(facts); picture.then(() => { keep.disabled = false; }, () => { keep.textContent = 'Take a screenshot to keep it'; });
   show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), el('p', { className: 'no', textContent: 'No. ' + facts.no }), dl,

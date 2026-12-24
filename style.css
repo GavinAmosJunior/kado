@@ -57,7 +57,7 @@ body.intro #tree { visibility: hidden; }
 #kado .torso { animation: breathe 2.2s steps(2) infinite; }
 @keyframes breathe { 50% { transform: translateY(.5px); } }
 .eyes { display: none; transition: transform .15s; }
-#kado[data-mood=normal] .e-normal, #kado[data-mood=happy] .e-happy, #kado[data-mood=shock] .e-shock, #kado[data-mood=cool] .e-cool, #kado[data-mood=love] .e-love { display: block; }
+#kado[data-mood=normal] .e-normal, #kado[data-mood=happy] .e-happy, #kado[data-mood=shock] .e-shock, #kado[data-mood=cool] .e-cool, #kado[data-mood=angry] .e-angry, #kado[data-mood=love] .e-love { display: block; }
 #kado .e-normal { animation: blink 4s infinite; transform-origin: 18.5px 9px; }
 @keyframes blink { 0%, 95%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
 #kado.hop { animation: hop .5s var(--out); }
@@ -81,6 +81,17 @@ body.intro #tree { visibility: hidden; }
 .star.on { transform: none; opacity: 1; }
 .hung.drop { animation: hang .5s var(--pop); }
 @keyframes hang { from { transform: translateY(-8px); opacity: 0; } }
+
+.grr { animation: grr .5s steps(2) infinite; transform-origin: 8px 6px; }
+@keyframes grr { 50% { transform: scale(1.2); } }
+/* Finale: extra-long Arro stands on the receipt, tree behind him */
+.long #kado { position: absolute; z-index: 2; left: 0; bottom: 0; width: 100%; aspect-ratio: 56/20; margin: 0 0 -26px; }
+.long #tree { position: absolute; left: 12%; bottom: 4px; margin: 0; }
+.long #ground { padding-top: 24px; }
+#kado.grow { animation: grow .9s var(--pop); transform-origin: 0 100%; }
+@keyframes grow { from { transform: scaleX(.4); } }
+.long.dance #kado:not(.grow, .hop) { animation: longdance .56s steps(4) infinite; }
+@keyframes longdance { 25% { transform: translateY(-5px) rotate(-1deg); } 75% { transform: translateY(-5px) rotate(1deg); } }
 
 /* Snow ground */
 #ground { position: relative; z-index: 1; flex: 1; background: var(--snow); padding: 26px 22px calc(30px + env(safe-area-inset-bottom, 0px)); }
@@ -108,7 +119,6 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 
 /* 2. ornaments */
 .orns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
-.orns button:last-child { grid-column: span 2; }
 .orns button { display: grid; justify-items: center; gap: 6px; font: 500 14px/1.1 var(--pixel); padding: 6px 0; transition: transform .15s var(--out); }
 .orns .px { width: 44px; height: 57px; transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite; }
 .orns button:nth-child(even) .px { animation-delay: -1.3s; }
@@ -177,7 +187,6 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .receipt .no { font-family: var(--pixel); color: var(--soft); margin-bottom: 10px; }
 .cash { background: var(--red); color: #fff; padding: 16px 16px 18px; text-align: center; }
 .cash strong { display: block; font: 700 22px/1.15 var(--pixel); margin-bottom: 8px; text-wrap: balance; }
-.longdog { margin: 20px 0 10px; aspect-ratio: 42/20; } .longdog .e-love { display: block; }
 #scene > .btn + .btn { background: var(--green); box-shadow: 0 6px 0 #154a30; }
 
 @media (hover: hover) and (pointer: fine) {

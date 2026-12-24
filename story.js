@@ -1,4 +1,4 @@
-// Arro's peace offering: a short pixel film, drawn frame by frame on an 80x100 canvas.
+// How Arro got the present: a short pixel film, drawn frame by frame on an 80x100 canvas.
 const Story = (() => {
   const W = 80, H = 100;
   const cv = el('canvas', { width: W, height: H, 'aria-hidden': 'true' }), g = cv.getContext('2d');
@@ -27,11 +27,11 @@ const Story = (() => {
   }
   const tree = (x, y, t) => parts('tree', treeSprite).forEach(r => { if (!r.extra || t != null) P(x + r.x, y + r.y, r.w, r.h, r.extra && r.h === 1 && r.y > 4 && flick(t + r.x * .3, 2) ? 'y' : r.c); });
 
-  const GIFT = ['..y...y..', '.yyy.yyy.', '...yyy...', 'rrrryrrrr', 'RRRRYRRRR', 'rrrryrrrr', 'rwrryrrwr', 'rrrryrrrr', 'RRRRYRRRR'];
   const CAT = ['.o........o.', '.oo......oo.', '.oooooooooo.', 'oooOooooOooo', 'ooOOooooOOoo', 'oowkoooowkoo', 'oooooppooooo', 'ooowwwwwwooo', '.oooooooooo.', '..rrrrrrrr..', '.oooooooooo.', '.ooowwwwooo.', '.ooowwwwooo.'];
-  const SOCK = ['rrr..', 'www..', 'rrr..', 'www..', 'rrrr.', 'rrrrr', '.wwww'];
   const HEART = ['.r.r.', 'rrrrr', '.rrr.', '..r..'];
-  const present = (x, y, bites = []) => rows(GIFT, x, y, (i, j) => bites.every(([a, b, r]) => Math.hypot(i - a, j - b) > r));
+  // the very same present they get to open afterwards; lid = how far it is lifted, s = size
+  const present = (x, y, lid = 0, s = 1) => { const put = (rs, y0) => rs.forEach((r, j) => [...r].forEach((c, i) => { if (PAL[c]) P(x + i * s, y + (y0 + j) * s, s, s, c); })); put(GIFT_BOX, 7); if (lid) P(x + s, y + 7 * s, 11 * s, s, 'k'); put(GIFT_LID, -lid); };
+  const card = (x, y) => { P(x, y, 9, 6, 'n'); P(x, y + 1, 9, 1, 'k'); P(x + 1, y + 3, 2, 2, 'y'); P(x + 5, y + 4, 3, 1, 'w'); };
   const night = (top = '#123b35', low = '#1d524a') => { P(0, 0, W, H, top); P(0, 46, W, H, low); for (let i = 0; i < 22; i++) P(i * 37 % W, i * 23 % 44, 1, 1, i % 3 ? '#ffffff55' : 'w'); };
   const snowfall = (t, n = 34, wind = 3) => { for (let i = 0; i < n; i++) P(((i * 31 + t * wind * (1 + i % 3) + Math.sin(t + i) * 2) % W + W) % W, (i * 17 + t * (9 + i % 4 * 4)) % H, 1, 1, 'w'); };
   const moon = (x, y, r) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); P(x - w, y + j, w * 2, 1, 'w'); } P(x - r * .5, y - r * .4, 4, 4, 'W'); P(x + r * .3, y + r * .2, 5, 5, 'W'); P(x - r * .1, y + r * .55, 3, 3, 'W'); };
@@ -40,7 +40,6 @@ const Story = (() => {
   // film(t) draws a scene t seconds in; lines = [when, caption]; cues = [when, sound]
   const crunch = () => { hiss(0, .09, 1800, .3); hiss(.1, .09, 1300, .3); };
   const bark = () => { blip(330, .1, 'sawtooth', 130, 0, .06); blip(330, .1, 'sawtooth', 130, .16, .06); };
-  const BITES = [[8, 1, 3.4], [0, 3, 3.6], [8, 7, 3.4]];
   const SCENES = [
     { // Gavin's desk
       dur: 6.6, tune: [262, 0, 330, 0, 294, 0, 247, 0],
@@ -89,24 +88,23 @@ const Story = (() => {
         P(38 + j, 45, 7, 7, 'n'); P(40 + j, 47, 3, 3, 'y'); P(49 + j, 46, 6, 6, 'l'); P(57 + j, 43, 6, 9, 'v'); P(58 + j, 41, 4, 2, 'y'); P(66 + j, 47, 5, 5, 'o'); P(63 + j, 27, 8, 7, 'c'); P(65 + j, 24, 4, 3, 'w');
         const extra = ease(seg(t, 3.6, 5.7)) * 47, jump = [1.2, 2].reduce((a, b) => a + (t > b && t < b + .5 ? arc((t - b) * 2, 7) : 0), 0);
         dog(t, 0, 90 + jump, t < 3.1 ? 'shock' : t < 5.4 ? 'cute' : t < 7.3 ? 'shock' : 'cute', { extra });
-        const f = seg(t, 6.4, 6.9), y = mix(25, 72, f * f) + (t > 6.9 ? arc(seg(t, 6.9, 7.3), 5) : 0);
-        present(42 + j, y); if (t < 6.4) { sparkle(39, 24, t); sparkle(54, 28, t + .2); } if (t > 7.5) { sparkle(38, 66, t); sparkle(55, 70, t + .2); }
+        const f = seg(t, 6.4, 6.9), y = mix(19, 66, f * f) + (t > 6.9 ? arc(seg(t, 6.9, 7.3), 5) : 0);
+        present(40 + j, y); if (t < 6.4) { sparkle(37, 22, t); sparkle(56, 17, t + .2); } if (t > 7.5) { sparkle(36, 64, t); sparkle(56, 62, t + .2); }
       },
     },
     { // the till
       dur: 8.6, tune: [330, 0, 0, 392, 330, 0, 262, 0],
-      lines: [[0, 'I had no money. I’m a dog.'], [2.8, 'So I paid with Gavin’s left sock.'], [5.8, 'I even got change.']],
-      cues: [[1.4, () => blip(700, .25, 'triangle', 420)], [3.2, () => blip(260, .5, 'triangle', 620)], [5.6, () => { blip(1320, .12, 'square', null, 0, .05); blip(1760, .3, 'square', null, .1, .05); }], [6.3, () => [0, .12, .24].forEach(a => blip(2100, .08, 'triangle', 1700, a))]],
+      lines: [[0, 'I had no money. I’m a dog.'], [2.8, 'So I took Gavin’s credit card.'], [5.8, 'He doesn’t know yet.']],
+      cues: [[1.4, () => blip(700, .25, 'triangle', 420)], [3.2, () => blip(260, .5, 'triangle', 620)], [5.6, () => { blip(1320, .12, 'square', null, 0, .05); blip(1760, .3, 'square', null, .1, .05); }]],
       film(t) {
         P(0, 0, W, H, '#226b47'); for (let i = 0; i < 6; i++) P(0, i * 13, W, 1, '#1e5f3f'); P(0, 82, W, 18, '#c99a63');
         P(6, 14, 22, 16, 'B'); P(8, 16, 18, 12, 'y'); rows(HEART, 14, 20); P(44, 12, 30, 2, 'B'); P(48, 5, 5, 7, 'r'); P(57, 7, 7, 5, 'c'); P(67, 4, 4, 8, 'v');
         rows(CAT, 52, 45 + (t > 1.2 && t < 1.9 ? 1 : 0)); if (t % 3 > 2.8) P(54, 50, 8, 1, 'o');
         P(68, 44, 11, 14, 'q'); P(70, 46, 7, 4, t > 5.6 ? 'l' : 'k'); for (let i = 0; i < 6; i++) P(70 + i % 3 * 3, 52 + (i > 2 ? 3 : 0), 2, 2, 'w'); if (t > 5.6) P(66, 56, 13, 3, 'Y');
         P(33, 58, 47, 3, 'm'); P(35, 61, 45, 25, 'b'); for (let i = 0; i < 4; i++) P(39 + i * 11, 65, 7, 16, 'B');
-        present(35, 49);
-        const k = ease(seg(t, 3.2, 3.9)); if (t > 3) rows(SOCK, mix(17, 46, k), mix(72, 52, k) + arc(k, 20));
+        present(34, 43);
+        const k = ease(seg(t, 3.2, 3.9)); if (t > 2.8 && t < 5.4) card(mix(22, 62, k), mix(82, 47, k) + arc(k, 20));
         dog(t, 3, 92, t < 2.8 ? 'shock' : t < 4.4 ? 'cute' : t < 6.6 ? 'shock' : 'cool');
-        if (t > 6.2) for (let i = 0; i < 3; i++) { const c = seg(t, 6.2 + i * .15, 7 + i * .15); if (c < 1) P(mix(60, 22, c), mix(54, 88, c) + arc(c, 14), 2, 2, 'y'); else P(20 + i * 4, 92, 2, 1, 'y'); }
       },
     },
     { // the sausage
@@ -121,80 +119,77 @@ const Story = (() => {
         P(44, 70, 30, 6, 't'); P(43, 71, 32, 4, 't'); P(41, 66, 36, 5, '#b8472f'); P(42, 65, 34, 7, '#b8472f'); P(43, 66, 30, 1, '#d96a4c'); for (let i = 0; i < 8; i++) P(45 + i * 3.5, 67 + i % 2, 3, 1, 'y'); P(44, 72, 30, 4, '#e0a862');
         if (t > 5.8) { const shut = t % 1.4 > 1.25; for (const x of [44, 50]) if (!shut) { P(x, 66, 3, 3, 'w'); P(x + (t > 7.2 ? 2 : 0), 67, 1, 1, 'k'); } else P(x, 67, 3, 1, 'k'); }
         const k = seg(t, 0, 2.4), x = mix(-30, 9, k);
-        dog(t, x, 92, t < 2.4 ? 'cute' : t > 7.2 ? 'normal' : 'shock', { walk: k < 1 }); present(x + 2, 74 - (k < 1 ? flick(t, 7) : 0));
+        dog(t, x, 92, t < 2.4 ? 'cute' : t > 7.2 ? 'normal' : 'shock', { walk: k < 1 }); present(x - 3, 69 - (k < 1 ? flick(t, 7) : 0));
         snowfall(t, 22, 1);
       },
     },
-    { // three bites
+    { // just checking
       dur: 8.4, tune: [262, 0, 330, 0, 392, 0, 330, 0],
-      lines: [[0, 'It was a long walk. The present smelled really good.'], [3.4, 'I took one small bite.'], [5.7, 'Okay. Three.']],
-      cues: [[3.6, crunch], [5.8, crunch], [6.5, crunch]],
+      lines: [[0, 'It was a long walk. The present smelled really good.'], [3.4, 'I opened it. Just to check.'], [6, 'It’s fine. Everything is fine.']],
+      cues: [[3.6, () => blip(300, .25, 'triangle', 620)], [4.2, crunch], [4.7, crunch], [5.2, crunch], [5.8, () => blip(500, .12, 'square', 200)]],
       film(t) {
         night('#1a2348', '#2b3768'); moon(42, 40, 25);
-        const d = t * 9; for (let i = 0; i < 3; i++) tree(((i * 38 - d * .5) % 114 + 114) % 114 - 24, 50);
-        for (let i = 0; i < W; i++) { const y = 82 + Math.round(Math.sin((i + d) * .07) * 2); P(i, y, 1, H, 'w'); } for (let i = 0; i < 6; i++) P(((i * 17 - d) % 102 + 102) % 102 - 10, 90 + i * 3 % 8, 4, 1, 'W');
-        const at = [3.6, 5.8, 6.5], n = at.filter(a => t > a).length, last = at[n - 1], x = 26, y = 86 + Math.round(Math.sin((40 + d) * .07) * 2);
-        const chew = last && t - last < .8;
-        dog(t, x, y, chew ? 'cute' : n > 2 ? 'cute' : n ? 'shock' : 'cute', { walk: !chew, bob: chew ? flick(t, 8) : 0 });
-        present(x + 2, y - 18 - (chew ? 0 : flick(t, 7)), BITES.slice(0, n));
-        if (last && t - last < .7) { const c = (t - last) / .7; for (let i = 0; i < 9; i++) P(x + 9 + (i - 4) * 3 * c, y - 14 + arc(c, 6 + i % 3 * 3) + c * 14, 1, 1, i % 2 ? 'r' : 'y'); }
+        const stop = Math.min(t, 3.4) + Math.max(0, t - 6.6), d = stop * 9, walk = t < 3.4 || t > 6.6; for (let i = 0; i < 3; i++) tree(((i * 38 - d * .5) % 114 + 114) % 114 - 24, 50);
+        for (let i = 0; i < W; i++) P(i, 82 + Math.round(Math.sin((i + d) * .07) * 2), 1, H, 'w'); for (let i = 0; i < 6; i++) P(((i * 17 - d) % 102 + 102) % 102 - 10, 90 + i * 3 % 8, 4, 1, 'W');
+        const x = 28, y = 86 + Math.round(Math.sin((40 + d) * .07) * 2), eat = t > 4.1 && t < 5.6, lid = Math.round((ease(seg(t, 3.6, 4)) - ease(seg(t, 5.6, 5.8))) * 7);
+        dog(t, x, y, eat || t < 3.4 ? 'cute' : 'shock', { walk, bob: eat ? flick(t, 8) : 0 });
+        present(x - 3, y - 23 - (walk ? flick(t, 7) : 0), lid);
+        if (eat) { const c = t * 2 % 1; for (let i = 0; i < 9; i++) P(x + 4 + (i - 4) * 3 * c, y - 20 + arc(c, 8 + i % 3 * 3) + c * 10, 1, 1, i % 2 ? 'O' : 't'); }
+        if (t > 4.6) { P(x + 15, y - 7, 1, 1, 'w'); P(x + 21, y - 8, 1, 1, 'w'); P(x + 19, y - 5, 1, 1, 'w'); }
         snowfall(t, 22);
       },
     },
-    { // the box
-      dur: 11.5, tune: [330, 392, 523, 392, 440, 523, 392, 0],
-      lines: [[0, 'So, here is your present.'], [2.5, 'It’s an empty box. I’m sorry.'], [5, 'Wait.'], [6.6, 'There. Now it has a dog in it.'], [9.4, () => `Merry Christmas, ${firstName() || 'you'}. Gavin still owes you a present.`]],
-      cues: [[2.5, () => blip(300, .5, 'triangle', 140)], [5.2, () => blip(200, .5, 'triangle', 620)], [5.9, () => { hiss(0, .15, 600, .3); blip(90, .2, 'square', 50); }], [6.6, () => { bark(); tada(); }], [9.4, tada]],
+    { // home, and the present
+      dur: 9.6, tune: [330, 392, 523, 392, 440, 523, 392, 0],
+      lines: [[0, 'I’m home! I got you something.'], [2.8, 'Close your eyes.'], [4.6, 'Don’t look.'], [7.4, 'Okay. Open it.']],
+      cues: [[3.6, () => blip(200, .08, 'square', 90, 0, .08)], [4.6, () => hiss(0, .2, 1500, .2)], [5.1, () => hiss(0, .2, 2200, .2)], [5.7, () => blip(200, .4, 'triangle', 620)], [6.2, () => { hiss(0, .15, 600, .3); blip(90, .2, 'square', 50); }], [6.6, () => hiss(0, .1, 900, .3)], [7.2, () => blip(700, .08, 'square', 1100)], [7.4, tada]],
       film(t) {
+        if (t > 3.6 && t < 7.2) { // lights off: only his eyes
+          P(0, 0, W, H, '#0b1614'); const k = ease(seg(t, 4.6, 5.6)), up = seg(t, 5.7, 6.2), x = mix(14, 38, k), y = 82 + (up ? arc(up, 24) - 4 * up : 0);
+          if (t < 6.2) for (const e of [0, 6]) if (t % 1.3 < 1.18) { P(x + e, y, 3, 3, 'w'); P(x + e + 1 + (t > 4 && t < 4.5 ? 1 : 0), y + 1, 1, 1, 'k'); } else P(x + e, y + 1, 3, 1, 'W');
+          return;
+        }
         P(0, 0, W, H, '#8a4a36'); for (let i = 0; i < 8; i++) P(i * 11 + 4, 0, 1, 80, '#7e422f'); P(0, 80, W, 20, '#5e3626'); P(4, 88, 72, 9, 'r'); P(7, 90, 66, 5, 'R');
         P(2, 38, 26, 42, 'O'); P(0, 35, 30, 4, 'w'); P(7, 50, 16, 30, 'k'); for (let i = 0; i < 5; i++) { const h = 6 + (i * 7 + Math.floor(t * 8) * 5) % 9; P(8 + i * 3, 80 - h, 3, h, 'o'); P(9 + i * 3, 80 - h * .5, 1, h * .5, 'y'); }
         for (const [x, c] of [[4, 'r'], [13, 'g'], [22, 'c']]) { P(x, 39, 4, 7, c); P(x, 39, 4, 1, 'w'); P(x + 2, 46, 4, 2, c); }
         tree(57, 54, t);
-        const inBox = t > 5.9, k = ease(seg(t, 5.2, 5.9)), pop = t > 6.6 ? ease(seg(t, 6.6, 6.8)) : 0, squash = t > 5.9 && t < 6.1 ? 1 : 0;
-        const bx = 38, by = 76 + squash; P(bx, by - 2, 32, 5, '#7a1c26');
-        const x = mix(2, 41, k), feet = inBox ? 107 - pop * 29 + (pop ? flick(t, 3) : 0) : 95 + arc(k, 34) + k * 6;
-        if (!inBox) { box(); dog(t, x, feet, t < 2.5 ? 'cute' : t < 5 ? 'normal' : 'shock'); }
-        else { g.save(); g.beginPath(); g.rect(0, 0, W, by + 3); g.clip(); dog(t, x, feet, t > 6.6 ? 'cute' : 'normal'); g.restore(); box(); }
-        function box() { P(bx, by + 2, 32, 19, 'r'); P(bx, by + 18, 32, 3, 'R'); P(bx + 14, by + 2, 5, 19, 'y'); P(bx + 14, by + 18, 5, 3, 'Y'); P(bx + 5, by + 8, 2, 2, 'w'); P(bx + 24, by + 12, 2, 2, 'w'); P(bx - 3, by, 35 + 3, 3, 'R'); P(bx + 14, by, 5, 3, 'Y'); }
-        if (t > 2.5 && t < 5) { const f = (t - 2.5) / 2.5; P(54 + Math.sin(t * 7) * 5, 74 - f * 40, 1 + flick(t, 9) * 2, 1, 'W'); }
-        if (t > 6.8) for (let i = 0; i < 5; i++) { const f = ((t - 6.8) * .45 + i * .21) % 1; if (t - 6.8 > i * .4) rows(HEART, 38 + i * 7 + Math.sin(t * 2 + i) * 2, 62 - f * 46); }
+        if (t < 3.6) { const k = ease(seg(t, 0, 1.4)), x = mix(-34, 22, k); dog(t, x, 95, t < 2.8 ? 'cute' : 'shock', { walk: k < 1 }); present(x - 3, 72 - (k < 1 ? flick(t, 7) : 0)); }
+        else { const w = t % 1.6 < .3 ? flick(t, 14) : 0; present(20 + w, 48, 0, 3); sparkle(14, 56, t); sparkle(66, 50, t + .2); }
       },
     },
   ];
 
   /* ---------- the player ---------- */
-  function play(back) {
+  function play(done) {
     // a fresh sound context, so the receipt's jingle stops here
     if (ac) { ac.close(); try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; } }
-    let n = 0, t = 0, last = -1, prev = 0, raf = 0, said = '', beat = -1, ended = false;
+    let n = 0, t = 0, last = -1, prev = 0, raf = 0, said = '', beat = -1;
     const bars = el('div', { className: 'bars', 'aria-hidden': 'true' }, ...SCENES.map(() => el('i', {}, el('b'))));
     const cap = el('p', { className: 'cap', 'aria-live': 'polite' }), tip = el('p', { className: 'tip', textContent: 'Tap to skip ahead' });
-    const out = el('button', { type: 'button', className: 'out', textContent: 'Close', onclick: close });
-    const end = el('div', { className: 'end', hidden: true }, el('button', { type: 'button', className: 'btn', textContent: 'Back to my receipt', onclick: close }), el('button', { type: 'button', className: 'quiet', textContent: 'Watch it again', onclick() { jump(0, 0); } }));
-    const box = el('section', { id: 'story', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Arro’s story', tabIndex: -1 }, el('div', { className: 'top' }, bars, out), cv, el('div', { className: 'talk' }, cap, tip, end));
+    const out = el('button', { type: 'button', className: 'out', textContent: 'Skip', onclick: close });
+    const box = el('section', { id: 'story', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Arro’s story', tabIndex: -1 }, el('div', { className: 'top' }, bars, out), cv, el('div', { className: 'talk' }, cap, tip));
     const lines = () => SCENES[n].lines, line = () => lines().filter(l => t >= l[0]).length - 1;
     const still = i => (lines()[i + 1]?.[0] ?? SCENES[n].dur) - .05; // with reduced motion: one still picture per line
-    function jump(scene, i) { n = scene; ended = false; end.hidden = true; box.classList.remove('ended'); t = calm ? still(i) : lines()[i][0]; last = t - .001; beat = -1; paint(); }
-    function next() { const i = line(); if (i + 1 < lines().length) jump(n, i + 1); else if (n + 1 < SCENES.length) jump(n + 1, 0); else finale(); }
+    function jump(scene, i) { n = scene; t = calm ? still(i) : lines()[i][0]; last = t - .001; beat = -1; paint(); }
+    function next() { const i = line(); if (i + 1 < lines().length) jump(n, i + 1); else if (n + 1 < SCENES.length) jump(n + 1, 0); else return close(); }
     function before() { const i = line(); if (i > 0) jump(n, i - 1); else if (n > 0) jump(n - 1, 0); else jump(0, 0); }
-    function finale() { if (ended) return; ended = true; end.hidden = false; box.classList.add('ended'); tip.hidden = true; $('.btn', end).focus({ preventScroll: true }); }
     function paint() {
       g.clearRect(0, 0, W, H); SCENES[n].film(t);
       const l = lines()[Math.max(0, line())][1], text = typeof l === 'function' ? l() : l;
       if (text !== said) { said = text; cap.textContent = text; kick(cap, 'pop'); }
       [...bars.children].forEach((b, i) => { b.firstChild.style.transform = `scaleX(${i < n ? 1 : i > n ? 0 : Math.min(1, t / SCENES[n].dur)})`; });
-      tip.hidden = n > 0 || ended;
+      tip.hidden = n > 0;
     }
     function frame(now) {
       const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; t += dt;
       for (const [a, f] of SCENES[n].cues) if (a > last && a <= t) f();
-      last = t; const b = Math.floor(t / .3); if (b !== beat && !ended) { beat = b; const f = SCENES[n].tune[b % 8]; if (f) { blip(f, .22, 'triangle', null, 0, .035); if (b % 4 === 0) blip(f / 2, .3, 'triangle', null, 0, .03); } }
-      if (t >= SCENES[n].dur) { if (n + 1 < SCENES.length) jump(n + 1, 0); else finale(); }
+      last = t; const b = Math.floor(t / .3); if (b !== beat) { beat = b; const f = SCENES[n].tune[b % 8]; if (f) { blip(f, .22, 'triangle', null, 0, .035); if (b % 4 === 0) blip(f / 2, .3, 'triangle', null, 0, .03); } }
+      if (t >= SCENES[n].dur) { if (n + 1 < SCENES.length) jump(n + 1, 0); else return close(); }
       paint(); raf = requestAnimationFrame(frame);
     }
     const keys = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' || (e.key === ' ' && e.target === box)) { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft') before(); };
-    function close() { cancelAnimationFrame(raf); removeEventListener('keydown', keys); box.remove(); $('#app').inert = false; document.documentElement.style.overflow = ''; document.body.classList.remove('telling'); back?.focus({ preventScroll: true }); }
-    box.addEventListener('click', e => { if (e.target.closest('button') || ended) return; e.clientX < innerWidth * .28 ? before() : next(); });
+    function close() { cancelAnimationFrame(raf); removeEventListener('keydown', keys); box.remove(); $('#app').inert = false; document.documentElement.style.overflow = ''; document.body.classList.remove('telling'); done?.(); }
+    box.addEventListener('click', e => { if (e.target.closest('button')) return; e.clientX < innerWidth * .28 ? before() : next(); });
     addEventListener('keydown', keys);
     toast.classList.remove('on'); document.body.classList.add('telling'); document.documentElement.style.overflow = 'hidden'; $('#app').inert = true;
     document.body.append(box); box.focus({ preventScroll: true }); jump(0, 0);

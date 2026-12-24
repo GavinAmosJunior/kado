@@ -146,9 +146,14 @@ const firstName = () => S.name.trim().split(/\s+/)[0].slice(0, 18);
 
 const SCENES = [
   function present() {
-    document.body.classList.add('intro'); kado.hidden = true; bubble.hidden = true; gift.hidden = false; gift.className = '';
+    document.body.classList.remove('intro'); kado.hidden = false; gift.hidden = true;
+    say('Psst. I have a story for you. It’s one minute. Sit.', 'cute');
+    show(btn('Okay, Arro', () => Story.play(unwrap)), el('button', { type: 'button', className: 'quiet', textContent: 'Skip the story', onclick: unwrap }));
+    function unwrap() {
+    if (S.step !== 0) return;
+    scrollTo(0, 0); toast.classList.remove('on'); document.body.classList.add('intro'); kado.hidden = true; bubble.hidden = true; gift.hidden = false; gift.className = '';
     const line = el('p', { className: 'hint', textContent: 'Tap it. You know you want to.' });
-    show(el('h1', { className: 'big', textContent: 'You got a present from Gavin!' }), line);
+    show(el('h1', { className: 'big', textContent: 'Arro brought you a present!' }), line);
     let n = 0;
     gift.onclick = async () => {
       if (n >= 3) return; n++;
@@ -157,9 +162,10 @@ const SCENES = [
       gift.classList.add('open'); tada(); burst(x, y - 40, 60, undefined, 420); navigator.vibrate?.([30, 40, 60]);
       await wait(calm ? 0 : 350);
       document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone'); woof();
-      say('SURPRISE! It’s me, Arro! …Why do you look disappointed?', 'shock'); kado.classList.add('wave');
-      show(el('p', { className: 'hint', textContent: 'Gavin was too busy to shop, so he wrapped the dog.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
+      say('SURPRISE! It’s me, Arro! …I ate the real present.', 'shock'); kado.classList.add('wave');
+      show(el('p', { className: 'hint', textContent: 'Gavin is deeply sorry. He is simply too important to go shopping.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
     };
+    }
   },
 
   function name() {
@@ -193,14 +199,12 @@ const SCENES = [
       const inp = el('input', { maxLength: 60, value: S.orn === 'Someone else' ? S.relation : '', placeholder: 'e.g. the favourite neighbour', enterkeyhint: 'done', oninput() { S.relation = inp.value.trim(); next.disabled = !S.relation; save(); }, onkeydown(e) { if (e.key === 'Enter' && S.relation && !e.isComposing) go(3); } });
       extra.replaceChildren(el('label', { className: 'line' }, el('span', { textContent: 'I am…' }), inp)); return inp;
     };
-    // every answer is Arro
-    const PEAK = key => [['Arro', 'Correct. You may stay.', key], ['Also Arro', 'Also correct. You’re good at this.', key], ['Me', 'There was a typo. I fixed it for you.', key, 'Arro, sorry']];
     const LEVELS = { Friend: ['Choose your friendship level',
       ['Friend', 'Just “friend”? So you’re here for the food. Same.'], ['Best friend', 'Best friend? Funny. I’ve never smelled you before.'],
       ['VERY best friend', 'Ooh, capital letters! Calm down.'], ['BFF', 'BFF?! What is this, 2007?'],
       ['Boyfriend', 'BOYFRIEND?! And all you got is a QR code? Yikes.'], ['Girlfriend', 'GIRLFRIEND?! And he sent the DOG to tell you? Yikes.'],
       ['Secret admirer', 'Secret? You typed your whole name, genius.'], ['Gavin’s favourite', 'Ha. No. Good one, though. I’m writing “unconfirmed”.', 'Gavin’s favourite, unconfirmed'],
-    ], Sister: ['Who does Gavin love the most?', ...PEAK('Sister')], 'Brother-in-law': ['Who does Gavin love the most?', ...PEAK('Brother-in-law')] };
+    ] };
     // Family Arro knows by name, spelled however they type it
     const KNOWN = [
       ['Sister', /^vanes+a?$/i, 'Vanessa! You and Stefanie can both stop fighting. He loves me more.'],
@@ -390,9 +394,9 @@ function finish() {
   show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), el('p', { className: 'no', textContent: 'No. ' + facts.no }), dl,
       el('div', { className: 'cash' }, el('strong', { textContent: CASH_IN }), el('p', { textContent: facts.busy })),
       el('p', { className: 'no', textContent: 'Approved by Arro. Paw print pending.' }))), keep,
-    el('section', { className: 'offer' }, el('h2', { textContent: 'A peace offering' }), el('p', { textContent: 'You don’t have your gift yet. I apologise on behalf of my master. Please accept this short story instead. It’s about me.' }), btn('Watch Arro’s story', e => Story.play(e.currentTarget))),
     btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['Again? Okay. More.', 'Do I look like a DJ to you?!', 'The government is calling. Ignore it. MORE!', 'I’m sweating. Dogs don’t even sweat.']), pick(['shock', 'shock', 'cool'])); }),
-    el('button', { type: 'button', className: 'quiet', textContent: 'Someone else wants a turn', onclick() { S = blank(); toast.classList.remove('on'); storm = 1; save(); document.body.classList.remove('dance'); stretch(false); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
+    el('button', { type: 'button', className: 'quiet', textContent: 'Watch Arro’s story again', onclick(e) { const b = e.currentTarget; Story.play(() => b.focus({ preventScroll: true })); } }),
+    el('button', { type: 'button', className: 'quiet', style: 'margin-top:4px', textContent: 'Someone else wants a turn', onclick() { S = blank(); toast.classList.remove('on'); storm = 1; save(); document.body.classList.remove('dance'); stretch(false); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
   if (calm) jingle(); else { printer(); jingle(3); }
   const party = setInterval(() => { if (S.step !== 7) return clearInterval(party); if (!document.body.classList.contains('telling')) burst(Math.random() * W, H * .1, 8, undefined, 160); }, 900);
 }

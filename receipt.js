@@ -2,12 +2,12 @@
 const BUSY = [
   'saving the country before lunch', 'in a meeting about another meeting', 'staring out of a tall window, importantly',
   'walking down a corridor in slow motion', 'on a call where everyone just says “sir”', 'signing things with a very heavy pen',
-  'being called “essential” by strangers', 'telling Arro he is a good boy (top priority)',
+  'being called “essential” by strangers', 'telling Arro to get off the sofa',
 ];
 const CASH_IN = 'Show this to Gavin to cash in your gift';
 const receiptFacts = (S, pct) => ({
   no: 'ARRO-' + S.id.slice(0, 6).toUpperCase(),
-  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%'], ['Loves Gavin', 'less than Arro does'], ['You pay', 'one belly rub (to Arro)']],
+  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%'], ['Arro’s review', '“I’ve met worse”'], ['You pay', 'one belly rub (to Arro)']],
   busy: `He might not get back to you. He is super duper busy ${BUSY[Math.floor(Math.random() * BUSY.length)]}.`,
 });
 
@@ -45,7 +45,7 @@ async function drawReceipt(facts) {
   const end = top + 190 + rowsH + 40 + boxH + 150; c.height = end + 90;
   x.fillStyle = '#123b35'; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = '#fff7ea'; for (let i = 0; i < 120; i++) { const s = [6, 9, 12][i % 3]; x.globalAlpha = i % 4 ? .4 : .9; x.fillRect((i * 397) % 1080, (i * 211) % c.height, s, s); } x.globalAlpha = 1;
-  x.textAlign = 'center'; x.font = `700 64px ${PX}`; x.fillText('I ♥ Gavin. Signed, Arro', 540, 92);
+  x.textAlign = 'center'; x.font = `700 64px ${PX}`; x.fillText('Long dog. Low expectations.', 540, 92);
   // zigzag paper
   x.fillStyle = '#fffdf8'; x.beginPath(); x.moveTo(80, top); x.lineTo(1000, top); x.lineTo(1000, end - 24); for (let i = 1; i <= 40; i++) x.lineTo(1000 - i * 23, i % 2 ? end : end - 24); x.closePath(); x.fill();
   const dw = 940, dh = dw * dog.height / dog.width; x.imageSmoothingEnabled = false; x.drawImage(dog, 70, top - dh + 6, dw, dh);
@@ -61,7 +61,7 @@ async function drawReceipt(facts) {
   x.fillStyle = '#c92b38'; x.fillRect(L, y, R - L, boxH); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = `700 50px ${PX}`;
   let t = y + 72; cash.forEach(l => { x.fillText(l, 540, t); t += 56; });
   t += 4; x.font = `500 32px ${TX}`; busy.forEach(l => { x.fillText(l, 540, t); t += 42; });
-  x.fillStyle = '#6d5d52'; x.font = `500 32px ${PX}`; x.fillText('Approved by Arro. Paw print pending.', 540, y + boxH + 66);
+  x.fillStyle = '#6d5d52'; x.font = `500 32px ${PX}`; x.fillText('Approved by Arro, who cannot read.', 540, y + boxH + 66);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no image')), 'image/png'));
 }
 

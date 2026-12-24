@@ -148,13 +148,16 @@ const SCENES = [
       await wait(calm ? 0 : 350);
       document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone'); woof();
       say('SURPRISE! It’s me, Arro! …Why do you look disappointed?', 'shock'); kado.classList.add('wave');
-      show(el('p', { className: 'hint', textContent: 'It’s just Arro. No refunds.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
+      show(el('p', { className: 'hint', textContent: 'Gavin forgot to shop, so he wrapped the dog.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
     };
   },
 
   function name() {
-    say('First, who are you? Don’t lie. I can smell it.', 'normal');
-    const NAGS = [[3, 'Three letters in and I’m already bored.'], [5, 'Oh, there’s more. Great.'], [7, 'Your parents had a lot of free time.'], [10, 'Is this a name or a WiFi password?'], [14, 'I’ve had two birthdays since you started.'], [20, 'Okay, now you’re just hitting buttons.']];
+    say('Gavin said someone important was coming. Anyway, what’s your name?', 'normal');
+    const NAGS = [
+      [3, 'Three letters in and I’m already bored.'], [4, 'Four. Wow. Take your time.'], [5, 'Oh, there’s more. Great.'], [6, 'Still going. I had a nap planned.'],
+      [7, 'Your parents had a lot of free time.'], [8, 'Can I just call you Steve?'], [9, 'This name is longer than me, and I’m a dachshund.'], [10, 'Is this a name or a WiFi password?'],
+      [12, 'I’ve had two birthdays since you started.'], [15, 'Is this you or your whole family?'], [20, 'Okay, now you’re just hitting buttons.']];
     let idle, said = 0, last = 0;
     const next = btn('That’s me', submit, { disabled: !S.name.trim() });
     const input = el('input', { value: S.name, maxLength: 60, placeholder: 'Your name', autocomplete: 'given-name', enterkeyhint: 'done', oninput() {
@@ -171,7 +174,8 @@ const SCENES = [
   function who() {
     say(`Oh… it’s you, ${firstName()}. Who are you to Gavin again?`, 'shock');
     const LINES = {
-      Mum: 'I love Gavin more than you do, Mum. Sorry. Someone had to say it.', Dad: 'Dad! Dads always say “no dogs”. And yet, look at me. Thriving.', Sister: 'Oh good, a sister. Are you two STILL fighting over who’s Gavin’s favourite? It’s me.',
+      Mum: 'I love Gavin more than you do, Mum. Sorry. Someone had to say it.', Dad: 'Dad! Dads always say “no dogs”. And yet, look at me. Thriving.', Sister: 'Oh good, a sister. Are you two STILL fighting over who’s Gavin’s favourite? Which one are you?',
+      'Brother-in-law': 'A brother-in-law! Gavin has two of you. Which sister do you belong to?',
       Auntie: 'Another auntie. The other four each said SHE’S Gavin’s favourite. You’re just going to allow that?', Uncle: 'Uncle! Go on, say “wow, Gavin, you’ve grown”. He hasn’t. He stopped years ago. But go on.', Cousin: 'Wait, which one are you again? There’s like ten of you. I’m calling you Cousin 7.', 'Someone else': 'I know everyone Gavin knows. EVERYONE. I don’t know you. Who are you?', Friend: 'A friend? Gavin has those? Prove it. What level?',
     };
     const extra = el('div'), next = btn('Hang it on the tree', () => go(3), { disabled: !S.relation });
@@ -180,31 +184,36 @@ const SCENES = [
       const inp = el('input', { maxLength: 60, value: S.orn === 'Someone else' ? S.relation : '', placeholder: 'e.g. the favourite neighbour', enterkeyhint: 'done', oninput() { S.relation = inp.value.trim(); next.disabled = !S.relation; save(); }, onkeydown(e) { if (e.key === 'Enter' && S.relation && !e.isComposing) go(3); } });
       extra.replaceChildren(el('label', { className: 'line' }, el('span', { textContent: 'I am…' }), inp)); return inp;
     };
-    const LEVELS = [
+    const LEVELS = { Friend: ['Choose your friendship level',
       ['Friend', 'Just “friend”? So you’re here for the food. Same.'], ['Best friend', 'Best friend? Funny. I’ve never smelled you before.'],
       ['VERY best friend', 'Ooh, capital letters! Calm down.'], ['BFF', 'BFF?! What is this, 2007?'],
       ['Boyfriend', 'BOYFRIEND?! And all you got is a QR code? Yikes.'], ['Girlfriend', 'GIRLFRIEND?! And he sent the DOG to tell you? Yikes.'],
-      ['Secret admirer', 'Secret? You typed your whole name, genius.'], ['Gavin’s favourite', 'Ha. No. Good one, though. I’m writing “unconfirmed”.', 'Gavin’s favourite (unconfirmed)'],
-    ];
-    const friends = () => {
-      const chips = el('div', { className: 'chips levels', role: 'group', 'aria-label': 'Friendship level' });
-      for (const [label, line, real = label] of LEVELS) {
-        const on = S.relation === real, c = el('button', { type: 'button', textContent: on ? real : label, onclick() {
-          S.relation = real; save(); chips.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === c)); c.textContent = real; hop(); woof(); say(line, pick(['shock', 'cool'])); next.disabled = false;
+      ['Secret admirer', 'Secret? You typed your whole name, genius.'], ['Gavin’s favourite', 'Ha. No. Good one, though. I’m writing “unconfirmed”.', 'Gavin’s favourite, unconfirmed'],
+    ], Sister: ['Which sister?',
+      ['Vanessa', 'The older one! So you’ve been losing this fight the longest.', 'Sister Vanessa'], ['Stefanie', 'The younger one! Vanessa already told me she won. Just passing it on.', 'Sister Stefanie'],
+    ], 'Brother-in-law': ['Which one of the two?',
+      ['Vanessa’s', 'So you married into the fight. Whose side are you on? Careful.', 'Brother-in-law, Vanessa’s'], ['Stefanie’s', 'Gavin says you’re his favourite brother-in-law. He told the other one that too.', 'Brother-in-law, Stefanie’s'],
+    ] };
+    const levels = key => {
+      const [ask, ...list] = LEVELS[key];
+      const chips = el('div', { className: 'chips levels', role: 'group', 'aria-label': ask });
+      for (const [label, line, real = label] of list) {
+        const on = S.relation === real, c = el('button', { type: 'button', textContent: on && key === 'Friend' ? real : label, onclick() {
+          S.relation = real; save(); chips.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === c)); if (key === 'Friend') c.textContent = real; hop(); woof(); say(line, pick(['shock', 'cool'])); next.disabled = false;
         } }); c.setAttribute('aria-pressed', on); chips.append(c);
       }
-      extra.replaceChildren(el('p', { className: 'ask', textContent: 'Choose your friendship level' }), chips);
+      extra.replaceChildren(el('p', { className: 'ask', textContent: ask }), chips);
     };
     for (const key of Object.keys(ORN)) {
       const b = el('button', { type: 'button', html: ornament(key), onclick() {
         S.orn = key; S.relation = key === 'Someone else' ? '' : key; save(); decorate(); kick($('.hung', tree), 'drop'); hop(); say(LINES[key], pick(['shock', 'shock', 'cool']));
         const [x, y] = mid(b); burst(x, y, 12); tada();
         grid.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === b));
-        next.disabled = !S.relation; if (key === 'Someone else') other().focus(); else if (key === 'Friend') { friends(); extra.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } else extra.replaceChildren();
+        next.disabled = !S.relation; if (key === 'Someone else') other().focus(); else if (LEVELS[key]) { levels(key); extra.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } else extra.replaceChildren();
       } }, el('span', { textContent: key }));
       b.setAttribute('aria-pressed', S.orn === key); grid.append(b);
     }
-    show(grid, extra, next); if (S.orn === 'Someone else') other(); if (S.orn === 'Friend') friends();
+    show(grid, extra, next); if (S.orn === 'Someone else') other(); if (LEVELS[S.orn]) levels(S.orn);
   },
 
   function statement() {
@@ -218,7 +227,7 @@ const SCENES = [
       el('p', {}, 'Gavin has not had enough time to buy people Christmas presents, because of his very important ', el('b', { textContent: 'government project' }), '. It involves ', bar('nice try', 'Hey. That’s classified. Can you read?'), ' and, on Thursdays, ', el('span', { style: 'white-space:nowrap' }, bar('also no', 'Again? Who raised you?'), '.')),
       el('p', { textContent: 'He would never call himself the busiest and most essential man in the country. Other people keep saying it, and he just smiles. Then they fall in love with him. He can’t help it. The rizz is medical.' }),
       el('p', { textContent: 'He stayed humble throughout. He also looked incredible. He asked us not to mention it.' }),
-      el('p', { className: 'sign', textContent: 'Gavin (very busy)' }));
+      el('p', { className: 'sign', textContent: 'Gavin, a very busy man' }));
     let runs = 0;
     const no = el('button', { type: 'button', className: 'quiet dodge', textContent: 'I do not forgive him', onclick: dodge });
     const T = ['Too slow!', 'Beaten by a dog with four-centimetre legs. Wow.', 'I can do this all day. I don’t have a job.', 'Is your thumb okay? Be honest.'];
@@ -233,7 +242,7 @@ const SCENES = [
   },
 
   function wish() {
-    say('What do you want from Gavin? Keep it cheap. I’ve seen his bank app.', 'shock');
+    say('What do you want from Gavin? Keep it cheap. I’ve seen his wallet.', 'shock');
     const MOODS = [
       [/\b(car|cars|tesla|house|rumah|mobil|motor|yacht|jet|porsche|ferrari|lambo\w*|villa|island|apartment|diamond\w*|rolex)\b/i, 'cry', 1, 'Oh, well done. Gavin’s wallet just cried.', 'shock'],
       [/\b(i ?phone|mac ?book|ps5|playstation|laptop|air ?pods|ipad|switch|dyson|camera|gucci|chanel|louis|bali|japan|holiday|trip)\b/i, 'meh', 4, 'Excuse me, Your Majesty? Gavin’s wallet just fainted.', 'shock'],
@@ -241,7 +250,7 @@ const SCENES = [
       [/\b(socks?|kaos kaki|mug|candles?|chocolates?|coklat|book|snacks?)\b/i, 'ok', 10, 'Ha! Cheap! Gavin’s wallet just did a backflip.', 'shock'],
       [/\b(hugs?|love|time|nothing|cuddles?|peluk)\b/i, 'ok', 10, 'A HUG? Ew. Fine. It’s free, so I’ll allow it.', 'shock'],
     ];
-    const DEALS = ['One sock (left)', 'His old charger (broken)', 'Half-eaten fries (cold)', 'A photo of a Tesla', 'A bag full of other bags', 'A hug from Gavin (3 seconds)', 'Earphones (right side only)', 'A hotel pen (no ink)', 'A phone case (wrong phone)', 'An umbrella (opens halfway)', 'Birthday cake (from March)', 'A mystery cable (fits nothing)'];
+    const DEALS = ['One sock (left)', 'His old broken charger', 'Half-eaten cold fries', 'A photo of a Tesla', 'A bag full of other bags', 'A three-second hug from Gavin', 'A hotel pen with no ink', 'A case for a phone you don’t have', 'An umbrella that opens halfway', 'Birthday cake from March', 'A mystery cable that fits nothing', 'A gift card with nothing on it'];
     const CHEERS = ['Perfect. Gavin’s wallet has stopped shaking.', 'Great taste. I also eat things off the floor.', 'You picked that? On purpose?', 'Sold. No refunds, no take-backs, no eye contact.'];
     const wallet = el('div', { className: 'wallet', html: walletSprite() }), meter = el('div', { className: 'meter', 'aria-hidden': 'true' }, ...Array.from({ length: 10 }, () => el('i')));
     const next = btn('Put it in the letter', () => go(5), { disabled: !S.gift.trim() }); let lastMood = '', wasLong = false;
@@ -260,7 +269,7 @@ const SCENES = [
     const deal = () => { deals.replaceChildren(...[0, 1, 2].map(i => idea(DEALS[(at + i) % DEALS.length])), el('button', { type: 'button', className: 'more', textContent: 'Show me fancier ones', onclick() { at += 3; deal(); deals.lastChild.focus({ preventScroll: true }); say(pick(['These ARE the fancy ones.', 'Fancier? Who do you think he is, Santa?', 'I asked Gavin. He said “lol”.']), 'cool'); } })); };
     deal();
     show(el('label', { className: 'paper' }, el('span', { textContent: 'Dear Gavin, I want' }), ta),
-      el('p', { className: 'ask', textContent: 'Gavin’s top picks (please, please pick one of these)' }), deals,
+      el('p', { className: 'ask', textContent: 'Gavin’s top picks. Please, please pick one.' }), deals,
       el('div', { className: 'budget' }, wallet, el('div', {}, meter, el('p', { textContent: 'Please keep in mind that Gavin does not have an unlimited budget. This is his wallet. It has a cough.' }))), next);
     read(true); grow();
   },
@@ -296,7 +305,7 @@ const SCENES = [
     b.addEventListener('contextmenu', e => e.preventDefault());
     b.addEventListener('click', e => { if (e.detail === 0) fire(); }); // keyboard / screen reader
     function fire() { if (done) return; done = true; scrollTo(0, 0); b.disabled = true; text.textContent = 'WHEEEE!'; fly(); }
-    show(el('ul', { className: 'recap' }, row('From', `${S.name}, ${S.relation}`, 1), row('Wants', S.gift, 4), row('Wishes', S.message || '(he knows)', 5)), b);
+    show(el('ul', { className: 'recap' }, row('From', `${S.name}, ${S.relation}`, 1), row('Wants', S.gift, 4), row('Wishes', S.message || 'He knows', 5)), b);
   },
 
   function finale() { finish(); },

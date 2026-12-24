@@ -112,7 +112,7 @@ function walletSprite() {
 }
 
 const ORN = {
-  Mum: ['r', 'y'], Dad: ['n', 'w'], Sister: ['v', 'y'], Auntie: ['y', 'r'],
+  Mum: ['r', 'y'], Dad: ['n', 'w'], Sister: ['v', 'y'], 'Brother-in-law': ['p', 'r'], Auntie: ['y', 'r'],
   Uncle: ['c', 'n'], Cousin: ['o', 'w'], Friend: ['l', 'y'], 'Someone else': ['k', 'y'],
 };
 function ornamentRows([a, b], i) {

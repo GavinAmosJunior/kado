@@ -118,7 +118,7 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 .tag input { font: 700 28px/1.3 var(--pixel); }
 
 /* 2. ornaments */
-.orns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+.orns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
 .orns button { display: grid; justify-items: center; gap: 6px; font: 500 14px/1.1 var(--pixel); padding: 6px 0; transition: transform .15s var(--out); }
 .orns .px { width: 44px; height: 57px; transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite; }
 .orns button:nth-child(even) .px { animation-delay: -1.3s; }

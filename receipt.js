@@ -2,12 +2,12 @@
 const BUSY = [
   'saving the country before lunch', 'in a meeting about another meeting', 'staring out of a tall window, importantly',
   'walking down a corridor in slow motion', 'on a call where everyone just says “sir”', 'signing things with a very heavy pen',
-  'being called “essential” by strangers', 'telling Arro he is a good boy (top priority)',
+  'being called “essential” by strangers', 'telling Arro he is a good boy, top priority',
 ];
 const CASH_IN = 'Show this to Gavin to cash in your gift';
 const receiptFacts = (S, pct) => ({
   no: 'ARRO-' + S.id.slice(0, 6).toUpperCase(),
-  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%'], ['Loves Gavin', 'less than Arro does'], ['You pay', 'one belly rub (to Arro)']],
+  rows: [['Customer', S.name], ['Rank', S.relation], ['Ordered', S.gift.length > 160 ? S.gift.slice(0, 157) + '…' : S.gift], ['Niceness', pct + '%'], ['Loves Gavin', 'less than Arro does'], ['You pay', 'one belly rub, to Arro']],
   busy: `He might not get back to you. He is super duper busy ${BUSY[Math.floor(Math.random() * BUSY.length)]}.`,
 });
 

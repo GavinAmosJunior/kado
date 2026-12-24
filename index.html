@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#123b35">
 <meta name="robots" content="noindex">
-<title>A present from Gavin (sort of)</title>
+<title>A present from Gavin, sort of</title>
 <meta name="description" content="Open it. You know you want to.">
-<meta property="og:title" content="A present from Gavin (sort of)">
+<meta property="og:title" content="A present from Gavin, sort of">
 <meta property="og:description" content="Open it. You know you want to.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23d7343f' d='M0 2h8v6H0z'/%3E%3Cpath fill='%23ffca55' d='M3 2h2v6H3zM1 0h2v2H1zM5 0h2v2H5z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,12 +15,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 // GitHub lets browsers keep an old copy of this page for 10 minutes; if a newer one is out, load it.
-const VERSION = '8';
+const VERSION = '9';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : VERSION).then(v => {
   v = v.trim(); if (/^\d+$/.test(v) && v !== VERSION && !location.search.includes('v=' + v)) location.replace('?v=' + v);
 }).catch(() => {});
 </script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -45,8 +45,8 @@ fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript>This present needs JavaScript to unwrap.</noscript>
-<script src="sprites.js?v=8"></script>
-<script src="receipt.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="sprites.js?v=9"></script>
+<script src="receipt.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

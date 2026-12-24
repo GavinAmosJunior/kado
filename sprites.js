@@ -3,6 +3,7 @@ const PAL = {
   r: '#d7343f', R: '#a8222f', w: '#fff7ea', W: '#e6dac6', o: '#dd7d5b', O: '#bb6143', k: '#2b2320',
   p: '#f3a58c', g: '#2f8a5b', G: '#226b47', l: '#58ad74', b: '#7a4a32', B: '#5b3524', y: '#ffca55',
   Y: '#e09f2c', c: '#8fd0e0', n: '#3b6fb5', m: '#8c5a3c', v: '#9b6fc0',
+  d: '#4a4452', D: '#211e27', t: '#cf8443', q: '#8b919c', // Arro: coat, ears, tan, dapple
 };
 function rects(rows, x0 = 0, y0 = 0) {
   let s = '';
@@ -20,38 +21,53 @@ const svg = (w, h, inner, cls = '') =>
   `<svg class="px ${cls}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${inner}</svg>`;
 const sprite = (rows, cls) => svg(Math.max(...rows.map(r => r.length)), rows.length, rects(rows), cls);
 
-function kadoSprite() {
-  const hat = rects([
-    '..............ww.',
-    '.......rrrrr..ww.',
-    '.....rrrrrrrrrr..',
-    '....rrrrrrrrRR...',
-    '...rrrrrrrrrrr...',
-    '..wwwwwwwwwwwww..',
-  ], 1, 0);
-  const body = rects([
-    '...ooooooooooo...',
-    '...ooooooooooo...',
-    '...ooooooooooo...',
-    '...ooooooooooo...',
-    '...ooooooooooo...',
-    '...oppoooooppo...',
-    '...ooooooooooo...',
-    '...OOOOOOOOOOO...',
-  ], 1, 6);
-  const px = (x, y, w, h, f = PAL.k) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+// Arro: a black dapple dachshund. Long body to the left, face to the viewer.
+function arroSprite() {
+  const px = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const HAT = ['..............ww.', '.......rrrrr..ww.', '.....rrrrrrrrrr..', '....rrrrrrrrRR...', '...rrrrrrrrrrr...', '..wwwwwwwwwwwww..'];
+  const HEAD = [
+    '.DDdddddddddDD.',
+    'DDDdddddddddDDD',
+    'DDDdttdddttdDqD',
+    'DqDdddddddddqqD',
+    'DqqdddddddddDqD',
+    'DDDddtttttddDDD',
+    'DDDdttkkkttdDDD',
+    'DDDdtttktttdDDD',
+    'DDDddtttttddDDD',
+    'DDDdddddddddDDD',
+    '.DDdddddddddDD.',
+  ];
+  const BODY = [
+    '..ddddddddddddddddd.',
+    'dddqqddddddddddddddd',
+    'ddqqqddqdddddddddddd',
+    'dddqdddqqddddddddddd',
+    'ddddddddqdddddttdttd',
+    'ddddddddddddddttdttd',
+    '.dddddddddddddddddd.',
+  ];
+  // A snow-coloured outline keeps a black dog visible against a night sky.
+  const part = (...layers) => {
+    const cells = new Set();
+    for (const [rows, x0, y0] of layers) rows.forEach((r, y) => [...r].forEach((c, x) => { if (PAL[c]) cells.add(`${x + x0},${y + y0}`); }));
+    const edge = new Set();
+    for (const c of cells) { const [x, y] = c.split(',').map(Number); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + a},${y + b}`; if (!cells.has(k) && y + b < 18) edge.add(k); } }
+    return [...edge].map(k => { const [x, y] = k.split(','); return px(x, y, 1, 1, PAL.w); }).join('') + layers.map(l => rects(...l)).join('');
+  };
+  const leg = x => rects(['dd', 'tt', 'tt'], x, 17);
+  const w = PAL.w, k = '#17141b', red = '#ff5a66', y = PAL.y;
+  const heart = x => px(x, 8, 1, 1, red) + px(x + 2, 8, 1, 1, red) + px(x, 9, 3, 1, red) + px(x + 1, 10, 1, 1, red);
   const eyes = `
-    <g class="eyes e-normal">${px(6, 8, 1, 2)}${px(12, 8, 1, 2)}</g>
-    <g class="eyes e-happy">${px(5, 9, 1, 1)}${px(6, 8, 1, 1)}${px(7, 9, 1, 1)}${px(11, 9, 1, 1)}${px(12, 8, 1, 1)}${px(13, 9, 1, 1)}</g>
-    <g class="eyes e-shock">${px(5, 7, 3, 3, PAL.w)}${px(11, 7, 3, 3, PAL.w)}${px(6, 8, 1, 1)}${px(12, 8, 1, 1)}${px(9, 11, 1, 1)}</g>
-    <g class="eyes e-cool">${px(4, 8, 11, 1)}${px(5, 9, 3, 1)}${px(11, 9, 3, 1)}${px(5, 8, 1, 1, PAL.w)}${px(11, 8, 1, 1, PAL.w)}${px(9, 11, 3, 1)}</g>
-    <g class="eyes e-love">${px(5, 7, 1, 1, PAL.r)}${px(7, 7, 1, 1, PAL.r)}${px(5, 8, 3, 1, PAL.r)}${px(6, 9, 1, 1, PAL.r)}${px(11, 7, 1, 1, PAL.r)}${px(13, 7, 1, 1, PAL.r)}${px(11, 8, 3, 1, PAL.r)}${px(12, 9, 1, 1, PAL.r)}</g>`;
-  return svg(19, 17, `
-    <g class="legs"><g class="legA">${px(5, 14, 1, 3, PAL.O)}${px(11, 14, 1, 3, PAL.O)}</g><g class="legB">${px(7, 14, 1, 3, PAL.O)}${px(13, 14, 1, 3, PAL.O)}</g></g>
-    <g class="torso">
-      <g class="armL">${px(2, 10, 2, 2, PAL.o)}</g><g class="armR">${px(15, 10, 2, 2, PAL.o)}</g>
-      ${body}${eyes}<g class="hat">${hat}</g>
-    </g>`);
+    <g class="eyes e-normal">${px(15, 8, 2, 2, w)}${px(20, 8, 2, 2, w)}${px(16, 9, 1, 1, k)}${px(20, 9, 1, 1, k)}</g>
+    <g class="eyes e-happy">${[14, 20].map(x => px(x, 9, 1, 1, w) + px(x + 1, 8, 1, 1, w) + px(x + 2, 9, 1, 1, w)).join('')}</g>
+    <g class="eyes e-shock">${[14, 20].map(x => px(x, 7, 3, 3, w) + px(x + 1, 8, 1, 1, k)).join('')}${px(18, 13, 1, 1, k)}</g>
+    <g class="eyes e-cool">${px(13, 8, 11, 1, y)}${[14, 19].map(x => px(x, 9, 4, 1, k) + px(x + 1, 10, 2, 1, k) + px(x, 9, 1, 1, w)).join('')}</g>
+    <g class="eyes e-love">${heart(14)}${heart(20)}</g>`;
+  return svg(26, 20, `
+    <g class="tail">${part([['d..', 'dd.', '.dd', '..d'], 0, 8])}</g>
+    <g class="legs"><g class="legA">${leg(5)}${leg(15)}</g><g class="legB">${leg(8)}${leg(19)}</g></g>
+    <g class="torso">${part([BODY, 3, 11], [HEAD, 11, 5], [HAT, 10, 0])}${eyes}</g>`);
 }
 
 // Tree: 21 wide. Bulbs and ornament spots are grid coordinates.

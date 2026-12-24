@@ -23,14 +23,15 @@ const save = () => { try { sessionStorage.setItem('kado', JSON.stringify(S)); } 
 
 /* ---------- actors ---------- */
 const kado = $('#kado'), gift = $('#gift'), tree = $('#tree'), moon = $('#moon'), scene = $('#scene'), bubble = $('#bubble');
-kado.innerHTML = kadoSprite(); gift.innerHTML = giftSprite(); tree.innerHTML = treeSprite(); moon.innerHTML = moonSprite();
+kado.innerHTML = arroSprite(); gift.innerHTML = giftSprite(); tree.innerHTML = treeSprite(); moon.innerHTML = moonSprite();
 const LIGHTS = ['#ffca55', '#e8505a', '#8fd0e0', '#ff9f7c', '#7fd39a', '#ffca55'];
 $('#lights').innerHTML = LIGHTS.map(c => `<i style="--c:${c}"></i>`).join('');
 const mood = m => { kado.dataset.mood = m; };
 mood('normal');
 const kick = (n, cls) => { n.classList.remove(cls); void n.getBoundingClientRect(); n.classList.add(cls); };
-// When the bubble is scrolled out of view, Kado's line also pops up at the top of the screen.
+// When the bubble is scrolled out of view, Arro's line also pops up at the top of the screen.
 const toast = el('div', { id: 'toast', 'aria-hidden': 'true' }); document.body.append(toast); let toastT;
+addEventListener('scroll', () => { if (bubble.hidden || bubble.getBoundingClientRect().bottom >= 40) toast.classList.remove('on'); }, { passive: true });
 function say(text, m) {
   $('#say').textContent = text; bubble.hidden = false; kick(bubble, 'pop');
   if (m) mood(m);
@@ -105,9 +106,10 @@ rw = innerWidth; size(); if (!calm) requestAnimationFrame(loop);
 const mid = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
 /* ---------- pokeables ---------- */
-const POKES = ['Hey! That tickles.', 'I am a professional. Please.', 'Boop received. Boop logged.', 'Do that again and I tell Santa.', 'My hat is load-bearing. Careful.', 'Okay, that one was kind of nice.'];
+const POKES = ['Hey! That tickles.', 'I’m not short. I’m long.', 'Boop received. Boop logged.', 'Do you have snacks? Be honest.', 'My hat is load-bearing. Careful.', 'Bit lower. Left. Yes. THERE.'];
 let pokes = 0;
-kado.onclick = () => { hop(); say(POKES[pokes++ % POKES.length], pick(['happy', 'shock', 'love'])); };
+const woof = () => [0, .16].forEach(t => blip(330, .1, 'sawtooth', 130, t, .07));
+kado.onclick = () => { hop(); woof(); say(POKES[pokes++ % POKES.length], pick(['happy', 'shock', 'love'])); };
 tree.onclick = () => { kick(tree, 'shake'); const [x, y] = mid(tree); burst(x, y - 40, 14, ['#fff7ea', '#58ad74']); blip(200, .12, 'triangle', 90); };
 moon.onclick = () => { moon.classList.toggle('cool'); blip(moon.classList.contains('cool') ? 880 : 440, .14, 'triangle'); };
 $('#stage').addEventListener('pointerdown', e => { if (!e.target.closest('button,#bubble')) { burst(e.clientX, e.clientY, 9, ['#fff7ea', '#8fd0e0'], 150); blip(900 + Math.random() * 500, .05, 'triangle'); } });
@@ -121,6 +123,7 @@ const btn = (label, onclick, props = {}) => el('button', { className: 'btn', typ
 const show = (...n) => scene.replaceChildren(...n);
 let editing = false;
 function go(step) {
+  toast.classList.remove('on');
   if (editing && step < 6) step = 6;
   editing = false; S.step = step; save(); decorate(); blip(520, .07, 'square', 780); hop();
   document.activeElement?.blur?.(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
@@ -140,9 +143,9 @@ const SCENES = [
       if (n < 3) { gift.classList.add('n' + n); line.textContent = ['Something inside just said “ow”.', 'It’s definitely moving. Once more!'][n - 1]; return; }
       gift.classList.add('open'); tada(); burst(x, y - 40, 60, undefined, 420); navigator.vibrate?.([30, 40, 60]);
       await wait(calm ? 0 : 350);
-      document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone');
-      say('SURPRISE! It’s just me. I’m Kado, Gavin’s Chief Gift Officer.', 'happy'); kado.classList.add('wave');
-      show(el('p', { className: 'hint', textContent: 'Yes, the present was empty apart from Kado. There is a very good explanation coming.' }), btn('Hi, Kado!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
+      document.body.classList.remove('intro'); kado.hidden = false; kick(kado, 'enter'); gift.classList.add('gone'); woof();
+      say('SURPRISE! It’s me, Arro! Gavin’s dog and Chief Gift Officer.', 'happy'); kado.classList.add('wave');
+      show(el('p', { className: 'hint', textContent: 'Yes, the present was empty apart from Arro. There is a very good explanation coming.' }), btn('Hi, Arro!', () => { kado.classList.remove('wave'); gift.hidden = true; go(1); }));
     };
   },
 
@@ -249,7 +252,7 @@ const SCENES = [
 
   function launch() {
     burst(...mid(tree), 20);
-    say('Perfect. Hold the button to charge the sleigh. I’ll drive. I have no licence.', 'happy');
+    say('Perfect. Hold the button to charge the sleigh. I’ll drive. I’m a dog.', 'happy');
     const row = (k, v, s) => el('li', {}, el('em', { textContent: k }), el('p', { textContent: v }), el('button', { type: 'button', textContent: 'Change', 'aria-label': `Change ${k}`, onclick() { go(s); editing = true; } }));
     const fill = el('b'), text = el('span', { textContent: 'Hold to launch' });
     const b = el('button', { type: 'button', className: 'btn hold' }, fill, text);
@@ -287,7 +290,7 @@ async function send() {
 }
 async function fly() {
   const sending = send();
-  const s = el('div', { className: 'sleigh' }, el('div', { className: 'rider', html: kadoSprite() }), el('div', { className: 'sled', html: sleighSprite() }));
+  const s = el('div', { className: 'sleigh' }, el('div', { className: 'rider', html: arroSprite() }), el('div', { className: 'sled', html: sleighSprite() }));
   const [kx, ky] = mid(kado), [mx, my] = mid(moon); document.body.append(s); kado.style.visibility = 'hidden'; bubble.hidden = true;
   if (!calm) {
     blip(120, 1.4, 'sawtooth', 900); const at = (x, y, r, k = 1) => ({ transform: `translate(${x - 85}px, ${y - 90}px) rotate(${r}deg) scale(${k})` });
@@ -318,15 +321,15 @@ async function finish() {
   say('Wish delivered! One last formality. Hold still. Scanning you…', 'normal');
   const bar = el('i'), t = el('p', { className: 'hint', textContent: 'Checking the naughty list…' });
   show(el('h1', { className: 'big', textContent: 'Naughty or nice?' }), el('div', { className: 'scan' }, bar), t);
-  const steps = ['Checking the naughty list…', 'Asking the neighbours…', 'Reviewing the biscuit incident…', 'Bribing an elf…'];
+  const steps = ['Checking the naughty list…', 'Asking the neighbours…', 'Reviewing the biscuit incident…', 'Sniffing you, just to be sure…'];
   for (let i = 0; i < 4; i++) { t.textContent = steps[i]; bar.style.width = (i + 1) * 25 + '%'; blip(300 + i * 120, .1); await wait(calm ? 300 : 750); }
   if (S.step !== 7) return;
   document.body.classList.add('dance'); say(`${pct}% NICE! We don’t talk about the other ${100 - pct}%. DANCE PARTY!`, 'happy'); jingle();
   const dl = el('dl'); const add = (k, v) => dl.append(el('dt', { textContent: k }), el('dd', { textContent: v }));
-  add('Customer', S.name); add('Rank', S.relation); add('Ordered', S.gift.length > 110 ? S.gift.slice(0, 107) + '…' : S.gift); add('Niceness', pct + '%'); add('Moon damage', '1 dent'); add('You pay', 'one hug');
+  add('Customer', S.name); add('Rank', S.relation); add('Ordered', S.gift.length > 110 ? S.gift.slice(0, 107) + '…' : S.gift); add('Niceness', pct + '%'); add('Moon damage', '1 dent'); add('You pay', 'one belly rub');
   show(el('div', { className: 'slot' }), el('div', { className: 'roll' }, el('article', { className: 'receipt' }, el('h1', { textContent: 'Official gift receipt' }), dl, el('p', { textContent: 'Your wish is with Gavin. Delivery is subject to budget, shipping and national security.' }))),
-    btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['MORE!', 'Is this too much? No. MORE!', 'The government is calling. Ignore it. MORE!', 'I can feel my pixels!']), pick(['happy', 'love', 'shock', 'cool'])); }),
-    el('button', { type: 'button', className: 'quiet', textContent: 'Someone else wants a turn', onclick() { S = blank(); storm = 1; save(); document.body.classList.remove('dance'); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
+    btn('MORE CHRISTMAS', () => { storm = Math.min(9, storm + 2); for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * W, H * (.15 + Math.random() * .4), 34, undefined, 340), i * 120); tada(); say(pick(['MORE!', 'Is this too much? No. MORE!', 'The government is calling. Ignore it. MORE!', 'My tail won’t stop!']), pick(['happy', 'love', 'shock', 'cool'])); }),
+    el('button', { type: 'button', className: 'quiet', textContent: 'Someone else wants a turn', onclick() { S = blank(); toast.classList.remove('on'); storm = 1; save(); document.body.classList.remove('dance'); moon.classList.remove('cool'); decorate(); scrollTo(0, 0); SCENES[0](); } }));
   const party = setInterval(() => { if (S.step !== 7) return clearInterval(party); burst(Math.random() * W, H * .1, 8, undefined, 160); }, 900);
 }
 

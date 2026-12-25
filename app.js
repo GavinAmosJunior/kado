@@ -131,6 +131,24 @@ document.addEventListener('pointermove', e => {
   if (n && e.pointerType === 'mouse') n.style.transform = `translate(${Math.sign(Math.round((e.clientX - x) / 90)) * .6}px, ${Math.sign(Math.round((e.clientY - y) / 90)) * .5}px)`;
 });
 
+/* ---------- links: ?open = phones, straight to the present; ?tv = the big screen ---------- */
+const MODE = new URLSearchParams(location.search), PHONE = MODE.has('open'), TV = MODE.has('tv');
+// Big screen, after the story: a QR code for everyone's phone, and a countdown when the present is clicked.
+function board() {
+  $('#board')?.remove(); let run = 0;
+  const title = el('h1'), sub = el('p', { className: 'sub' }), pic = el('button', { type: 'button', className: 'pic', onclick: () => run ? reset() : count() });
+  const reset = () => { run = 0; pic.innerHTML = giftSprite(); pic.className = 'pic'; pic.setAttribute('aria-label', 'Start the countdown'); title.textContent = 'Your present is on your phone!'; sub.textContent = 'Scan this, but don’t open it until Gavin says so.'; };
+  async function count() {
+    const me = run = Date.now(); pic.setAttribute('aria-label', 'Start again'); sub.textContent = 'Get ready…';
+    for (const n of [3, 2, 1]) { title.textContent = n; kick(title, 'beat'); kick(pic, 'hit'); blip(440, .16, 'square', null, 0, .08); await wait(1000); if (run !== me) return; }
+    title.textContent = 'OPEN IT!'; kick(title, 'beat'); sub.textContent = 'Keep tapping your present!'; tada(); woof(); pic.innerHTML = arroSprite(); pic.className = 'pic arro';
+    for (let i = 0; i < 6; i++) setTimeout(() => { if (run === me) burst(Math.random() * W, H * (.1 + Math.random() * .4), 40, undefined, 380); }, i * 220);
+  }
+  reset();
+  document.body.append(el('section', { id: 'board', 'aria-label': 'Scan to open your present' }, el('div', { 'aria-live': 'polite' }, title, sub), el('div', { className: 'pair' }, pic,
+    el('figure', {}, el('img', { src: 'qr-open.svg', alt: 'QR code for your present', width: 400, height: 400 }), el('figcaption', { textContent: 'gavinamosjunior.github.io/kado/?open' })))));
+}
+
 /* ---------- scenes ---------- */
 const btn = (label, onclick, props = {}) => el('button', { className: 'btn', type: 'button', textContent: label, onclick, ...props });
 const show = (...n) => scene.replaceChildren(...n);
@@ -147,12 +165,14 @@ const firstName = () => S.name.trim().split(/\s+/)[0].slice(0, 18);
 const SCENES = [
   function present() {
     document.body.classList.remove('intro'); kado.hidden = false; gift.hidden = true;
+    if (PHONE) return unwrap();
+    const after = TV ? board : unwrap;
     say('Psst. I have a story for you. It’s one minute. Sit.', 'cute');
-    show(btn('Okay, Arro', () => Story.play(unwrap)), el('button', { type: 'button', className: 'quiet', textContent: 'Skip the story', onclick: unwrap }));
+    show(btn('Okay, Arro', () => Story.play(after)), el('button', { type: 'button', className: 'quiet', textContent: 'Skip the story', onclick: after }));
     function unwrap() {
     if (S.step !== 0) return;
     scrollTo(0, 0); toast.classList.remove('on'); document.body.classList.add('intro'); kado.hidden = true; bubble.hidden = true; gift.hidden = false; gift.className = '';
-    const line = el('p', { className: 'hint', textContent: 'Tap it. You know you want to.' });
+    const line = el('p', { className: 'hint', textContent: PHONE ? 'Don’t open it until Gavin says so!' : 'Tap it. You know you want to.' });
     show(el('h1', { className: 'big', textContent: 'Arro brought you a present!' }), line);
     let n = 0;
     gift.onclick = async () => {
@@ -403,5 +423,6 @@ function finish() {
 
 /* ---------- start ---------- */
 if (!(S.step >= 0 && S.step <= 7)) S = blank();
+if (TV) { S = blank(); document.body.classList.add('tv'); navigator.wakeLock?.request('screen').catch(() => {}); }
 if (S.step > 0) { kado.hidden = false; gift.hidden = true; }
 decorate(); SCENES[S.step]();

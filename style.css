@@ -210,3 +210,18 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 #story .talk { width: 100%; max-width: 560px; padding: 16px 22px 0; text-align: center; }
 #story .cap { font: 500 23px/1.25 var(--pixel); text-wrap: balance; overflow-wrap: anywhere; } #story .cap.pop { animation: pop .3s var(--pop); }
 #story .tip { margin-top: 10px; font-size: 15px; opacity: .7; }
+
+/* 9. Big screen (?tv) */
+@media (min-width: 700px) {
+  .tv #say { font-size: 32px; } .tv #bubble { max-width: 520px; }
+  .tv #story canvas { width: min(100%, calc((100dvh - 210px) * .8)); }
+  .tv #story .talk { max-width: 1100px; } .tv #story .cap { font-size: clamp(26px, 4.4vh, 48px); } .tv #story .tip { display: none; }
+}
+#board { position: fixed; inset: 0; z-index: 15; background: var(--sky); color: var(--snow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4vh; padding: 3vh 4vw; text-align: center; overflow: auto; }
+#board h1 { font: 700 clamp(30px, min(8.5vh, 5.6vw), 100px)/1.05 var(--pixel); } #board h1.beat { animation: pop .3s var(--pop); }
+#board .sub { font: 500 clamp(18px, min(4.2vh, 2.9vw), 46px)/1.25 var(--pixel); margin-top: 1.4vh; color: var(--gold); }
+#board .pair { display: flex; align-items: center; justify-content: center; gap: 7vw; }
+#board .pic { height: 50vh; width: 43.4vh; flex: none; animation: nudge 2.4s infinite; transform-origin: 50% 100%; }
+#board .pic.hit { animation: hit .35s; } #board .pic.arro { width: 58vh; height: 44.6vh; animation: hop .7s infinite; } #board .e-cute { display: block; }
+#board figure { margin: 0; } #board img { display: block; width: 50vh; height: 50vh; image-rendering: pixelated; } #board figcaption { font-size: clamp(13px, 2.2vh, 24px); margin-top: 1.4vh; }
+@media (max-aspect-ratio: 1/1) { #board .pair { flex-direction: column; gap: 3vh; } #board .pic, #board .pic.arro { height: 24vh; width: 31vh; } #board .pic:not(.arro) { width: 20.8vh; } #board img { width: 36vh; height: 36vh; margin: auto; } }

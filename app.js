@@ -146,7 +146,7 @@ function board() {
   }
   reset();
   document.body.append(el('section', { id: 'board', 'aria-label': 'Scan to open your present' }, el('div', { 'aria-live': 'polite' }, title, sub), el('div', { className: 'pair' }, pic,
-    el('figure', {}, el('img', { src: 'qr-open.svg', alt: 'QR code for your present', width: 400, height: 400 }), el('figcaption', { textContent: 'gavinamosjunior.github.io/kado/?open' })))));
+    el('figure', {}, el('img', { src: 'qr-open.svg', alt: 'QR code for your present', width: 400, height: 400 })))));
 }
 
 /* ---------- scenes ---------- */

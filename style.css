@@ -223,5 +223,5 @@ input, textarea { width: 100%; font: 500 18px/1.45 var(--text); color: var(--ink
 #board .pair { display: flex; align-items: center; justify-content: center; gap: 7vw; }
 #board .pic { height: 50vh; width: 43.4vh; flex: none; animation: nudge 2.4s infinite; transform-origin: 50% 100%; }
 #board .pic.hit { animation: hit .35s; } #board .pic.arro { width: 58vh; height: 44.6vh; animation: hop .7s infinite; } #board .e-cute { display: block; }
-#board figure { margin: 0; } #board img { display: block; width: 50vh; height: 50vh; image-rendering: pixelated; } #board figcaption { font-size: clamp(13px, 2.2vh, 24px); margin-top: 1.4vh; }
+#board figure { margin: 0; } #board img { display: block; width: 50vh; height: 50vh; image-rendering: pixelated; }
 @media (max-aspect-ratio: 1/1) { #board .pair { flex-direction: column; gap: 3vh; } #board .pic, #board .pic.arro { height: 24vh; width: 31vh; } #board .pic:not(.arro) { width: 20.8vh; } #board img { width: 36vh; height: 36vh; margin: auto; } }
